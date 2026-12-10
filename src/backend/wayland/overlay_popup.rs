@@ -262,10 +262,7 @@ impl PopupHandler for OverlayState {
         }
     }
     /// 【截图弹层】【合成器取消】仅关闭 popup 对应的当前菜单，过期通知不影响新会话，无返回值
-    fn done(&mut self, _: &Connection, qh: &QueueHandle<Self>, popup: &Popup) {
-        if self.reopen_scroll_popup(popup, qh) {
-            return;
-        }
+    fn done(&mut self, _: &Connection, _: &QueueHandle<Self>, popup: &Popup) {
         if self
             .popup
             .as_ref()

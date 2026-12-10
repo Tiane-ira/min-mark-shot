@@ -25,7 +25,10 @@ src/
   types/                 Shared geometry, monitor frame, and annotation primitives
   ui/                    Toolbar, color/font popovers, toasts, context menu, icons
 assets/                  Bundled fonts (Inter, MiniShotNumerals), SVG icons, app icon
-packaging/desktop/       Linux .desktop entry
+packaging/
+  desktop/               Linux .desktop entry
+  cross/                 Dockerfiles for Linux x86_64 / aarch64 cross-compilation
+Cross.toml               cross-rs configuration
 tests/                   Integration tests and image/selection fixtures
 docs/, doc/              User and developer documentation
 .github/workflows/       CI release workflow (Windows x86_64 .zip, Linux amd64/arm64 .deb)
@@ -56,6 +59,28 @@ cargo build --release --locked
 ```
 
 On Debian / Ubuntu systems, ensure the system libraries listed in [README.md](../README.md#build-from-source) are installed before building.
+
+## Cross-Compilation (Windows -> Linux)
+
+[`Cross.toml`](../Cross.toml) and [`packaging/cross/`](../packaging/cross) define Ubuntu 24.04 container environments for `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` with all required Linux system headers (`libpipewire-0.3-dev`, `libclang-dev`, `libwayland-dev`, `libxkbcommon-dev`, `libxkbcommon-x11-dev`, `libxcb1-dev`, `libfontconfig-dev`, `libfreetype-dev`) and `qemu-user`.
+
+With Docker Desktop running and `cross` installed on Windows:
+
+```sh
+# One-time Linux host toolchain & target setup (Windows requires --force-non-host)
+rustup toolchain install stable-x86_64-unknown-linux-gnu --profile minimal --force-non-host
+rustup target add --toolchain stable-x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
+
+# Check / build / test Linux x86_64
+cross check --target x86_64-unknown-linux-gnu --locked
+cross build --release --target x86_64-unknown-linux-gnu --locked
+cross test --target x86_64-unknown-linux-gnu --locked
+
+# Check / build / test Linux arm64 (aarch64)
+cross check --target aarch64-unknown-linux-gnu --locked
+cross build --release --target aarch64-unknown-linux-gnu --locked
+cross test --target aarch64-unknown-linux-gnu --locked
+```
 
 ## Release Workflow
 

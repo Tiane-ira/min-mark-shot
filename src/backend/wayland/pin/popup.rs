@@ -9,10 +9,14 @@ use crate::{
     AppResult,
     backend::wayland::utils::shm_pool::Buffer,
     features::pinned_image::menu::{self, PinAction},
+    keys::Key,
 };
-use smithay_client_toolkit::shell::xdg::{
-    XdgPositioner, XdgSurface,
-    popup::{Popup, PopupConfigure, PopupHandler},
+use smithay_client_toolkit::{
+    seat::pointer::{PointerEvent, PointerEventKind},
+    shell::xdg::{
+        XdgPositioner, XdgSurface,
+        popup::{Popup, PopupConfigure, PopupHandler},
+    },
 };
 use tiny_skia::Pixmap;
 use wayland_client::{Connection, QueueHandle};
@@ -214,6 +218,146 @@ impl Pin {
         })();
         self.popup = Some(popup);
         result
+    }
+
+    fn menu_action_at(&self, index: usize) -> Option<PinAction> {
+        menu::ITEMS
+            .get(index)
+            .and_then(|item| item.action)
+            .filter(|&action| self.menu_enabled(action))
+    }
+
+    /// 【贴图】【菜单键盘】处理菜单打开时的键盘导航、确认与关闭，未打开时返回 false
+    pub(super) fn menu_key(&mut self, key: Option<Key>, qh: &QueueHandle<Self>) -> bool {
+        if self.popup.is_none() {
+            return false;
+        }
+        let choices = (0..menu::ITEMS.len())
+            .filter(|&index| self.menu_action_at(index).is_some())
+            .collect::<Vec<_>>();
+        let mut redraw = false;
+        match key {
+            Some(Key::Escape) => {
+                self.popup = None;
+                return true;
+            }
+            Some(Key::Enter | Key::Space | Key::Right) => {
+                if let Some(index) = self.popup.as_ref().and_then(|popup| popup.hovered)
+                    && let Some(action) = self.menu_action_at(index)
+                {
+                    self.action(action, qh);
+                }
+                return true;
+            }
+            Some(Key::Home) => {
+                if let Some(popup) = &mut self.popup {
+                    popup.armed = None;
+                    let next = choices.first().copied();
+                    redraw = popup.hovered != next;
+                    popup.hovered = next;
+                }
+            }
+            Some(Key::End) => {
+                if let Some(popup) = &mut self.popup {
+                    popup.armed = None;
+                    let next = choices.last().copied();
+                    redraw = popup.hovered != next;
+                    popup.hovered = next;
+                }
+            }
+            Some(Key::Up | Key::Down) if !choices.is_empty() => {
+                if let Some(popup) = &mut self.popup {
+                    popup.armed = None;
+                    let current = popup
+                        .hovered
+                        .and_then(|hovered| choices.iter().position(|&index| index == hovered));
+                    let next_pos = if key == Some(Key::Down) {
+                        current.map_or(0, |pos| (pos + 1) % choices.len())
+                    } else {
+                        current.map_or(choices.len() - 1, |pos| {
+                            (pos + choices.len() - 1) % choices.len()
+                        })
+                    };
+                    let next = Some(choices[next_pos]);
+                    redraw = popup.hovered != next;
+                    popup.hovered = next;
+                }
+            }
+            _ => {}
+        }
+        if redraw {
+            let result = self.draw_menu();
+            self.report(result);
+        }
+        true
+    }
+
+    /// 【贴图】【菜单指针】处理右键菜单表面上的悬停、左键点击激活与表面外点击关闭
+    pub(super) fn menu_pointer(&mut self, event: &PointerEvent, qh: &QueueHandle<Self>) -> bool {
+        let Some(popup_surface) = self
+            .popup
+            .as_ref()
+            .map(|popup| popup.popup.wl_surface().clone())
+        else {
+            return false;
+        };
+        if event.surface != popup_surface {
+            if matches!(event.kind, PointerEventKind::Press { .. }) {
+                self.popup = None;
+                return true;
+            }
+            return false;
+        }
+        const LEFT: u32 = 0x110;
+        let mut redraw = false;
+        let mut activate = None;
+        match event.kind {
+            PointerEventKind::Enter { .. } | PointerEventKind::Motion { .. } => {
+                if let Some(popup) = &mut self.popup {
+                    let next = popup.hit(event.position);
+                    redraw = popup.hovered != next;
+                    popup.hovered = next;
+                }
+            }
+            PointerEventKind::Leave { .. } => {
+                if let Some(popup) = &mut self.popup {
+                    redraw = popup.hovered.take().is_some();
+                }
+            }
+            PointerEventKind::Press { button: LEFT, .. } => {
+                let hit = self
+                    .popup
+                    .as_ref()
+                    .and_then(|popup| popup.hit(event.position))
+                    .filter(|&index| self.menu_action_at(index).is_some());
+                if let Some(popup) = &mut self.popup {
+                    popup.armed = hit;
+                }
+            }
+            PointerEventKind::Release { button: LEFT, .. } => {
+                let hit = self
+                    .popup
+                    .as_ref()
+                    .and_then(|popup| popup.hit(event.position))
+                    .filter(|&index| self.menu_action_at(index).is_some());
+                if let Some(popup) = &mut self.popup {
+                    let armed = popup.armed.take();
+                    if let Some(index) = hit
+                        && armed == Some(index)
+                    {
+                        activate = self.menu_action_at(index);
+                    }
+                }
+            }
+            _ => {}
+        }
+        if let Some(action) = activate {
+            self.action(action, qh);
+        } else if redraw {
+            let result = self.draw_menu();
+            self.report(result);
+        }
+        true
     }
 }
 

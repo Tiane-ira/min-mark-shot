@@ -25,7 +25,10 @@ src/
   types/                 基础几何、屏幕帧与标注数据类型
   ui/                    工具栏、颜色/字体弹层、提示气泡、右键菜单、矢量图标
 assets/                  内置字体（Inter、MiniShotNumerals）、SVG 图标与应用图标
-packaging/desktop/       Linux `.desktop` 桌面入口文件
+packaging/
+  desktop/               Linux `.desktop` 桌面入口文件
+  cross/                 Linux x86_64 / aarch64 交叉编译 Dockerfile
+Cross.toml               `cross` 交叉编译配置
 tests/                   集成测试与图像/选区测试夹具
 docs/、doc/              中英文使用与开发文档
 .github/workflows/       GitHub Actions 发布流水线（Windows x86_64 与 Linux amd64/arm64）
@@ -56,6 +59,28 @@ cargo build --release --locked
 ```
 
 在 Debian / Ubuntu 环境下编译前，请先安装 [README.zh-CN.md](../../README.zh-CN.md#从源码构建) 中列出的系统开发包。
+
+## 交叉编译（Windows -> Linux）
+
+仓库根目录的 [`Cross.toml`](../../Cross.toml) 与 [`packaging/cross/`](../../packaging/cross) 配置了基于 Ubuntu 24.04 容器的 Linux `x86_64` / `aarch64` 交叉编译环境（内置 `libpipewire-0.3-dev`、`libclang-dev`、`libwayland-dev`、`libxkbcommon-dev`、`libxkbcommon-x11-dev`、`libxcb1-dev`、`libfontconfig-dev`、`libfreetype-dev` 及 `qemu-user`）。
+
+在 Windows 主机上启用 Docker Desktop 后，可执行：
+
+```sh
+# 一次性准备 Linux host 工具链与目标（Windows 主机需 --force-non-host）
+rustup toolchain install stable-x86_64-unknown-linux-gnu --profile minimal --force-non-host
+rustup target add --toolchain stable-x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
+
+# 检查 / 构建 / 测试 Linux x86_64
+cross check --target x86_64-unknown-linux-gnu --locked
+cross build --release --target x86_64-unknown-linux-gnu --locked
+cross test --target x86_64-unknown-linux-gnu --locked
+
+# 检查 / 构建 / 测试 Linux arm64 (aarch64)
+cross check --target aarch64-unknown-linux-gnu --locked
+cross build --release --target aarch64-unknown-linux-gnu --locked
+cross test --target aarch64-unknown-linux-gnu --locked
+```
 
 ## 发布流水线
 
