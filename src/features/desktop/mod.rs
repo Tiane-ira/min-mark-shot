@@ -1,0 +1,314 @@
+//! 【桌面集成】【常驻服务】托盘和全局按键独立注册，配置变化后释放旧资源再建立新注册
+
+mod actions;
+#[cfg(target_os = "windows")]
+mod capture_worker;
+mod delayed_capture;
+mod hotkeys;
+#[cfg(target_os = "windows")]
+mod native_thread;
+#[cfg(target_os = "windows")]
+pub(crate) mod standby;
+pub mod status;
+mod tray;
+
+use crate::config::desktop::Desktop;
+use actions::Action;
+use notify::Watcher;
+use std::{fs::OpenOptions, path::Path};
+use tokio::sync::{mpsc, watch};
+
+pub const ARG: &str = "--background";
+
+enum Event {
+    Reload,
+    DelayDue,
+    Action(Action, Option<String>),
+    Status(u64, bool, status::Registration),
+}
+
+#[derive(Clone)]
+struct Reporter {
+    sender: mpsc::UnboundedSender<Event>,
+    generation: u64,
+    hotkey: bool,
+}
+
+impl Reporter {
+    /// 【桌面集成】【结果通知】按message通知当前注册状态，旧代次结果由服务丢弃，无返回值
+    fn status(&self, message: status::Registration) {
+        let _ = self
+            .sender
+            .send(Event::Status(self.generation, self.hotkey, message));
+    }
+    /// 【桌面集成】【操作通知】按action提交用户动作，不在系统回调内创建窗口，无返回值
+    fn action(&self, action: Action) {
+        self.activated(action, None);
+    }
+    /// 【桌面集成】【激活交付】按action和token向窗口交付系统焦点凭据，无返回值
+    fn activated(&self, action: Action, token: Option<String>) {
+        let _ = self.sender.send(Event::Action(action, token));
+    }
+}
+
+struct Worker {
+    stop: watch::Sender<bool>,
+    task: tokio::task::JoinHandle<()>,
+}
+impl Worker {
+    /// 【桌面集成】【注册释放】消费句柄并等待原生资源释放，无参数，停止请求可取消门户授权等待
+    async fn close(self) {
+        let _ = self.stop.send(true);
+        if let Err(error) = self.task.await {
+            log::error!("【桌面集成】【停止注册】{error}");
+        }
+    }
+}
+
+/// 【桌面集成】【按需启动】无参数，按已保存配置启动独立服务，已运行时不创建重复进程
+pub fn ensure() -> crate::AppResult {
+    let config = crate::config::preferences::current();
+    if !config.desktop.enabled() {
+        return Ok(());
+    }
+    let root = status::directory(&crate::config::preferences::path()?)?;
+    let lock = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(root.join("service.lock"))?;
+    match lock.try_lock() {
+        Ok(()) => {
+            drop(lock);
+            crate::utils::spawn_self(&[ARG], &[])
+        }
+        Err(std::fs::TryLockError::WouldBlock) => Ok(()),
+        Err(error) => Err(error.into()),
+    }
+}
+
+/// 【桌面集成】【服务入口】无参数，持有会话锁并驱动异步注册直到退出，返回启动错误
+pub fn run() -> crate::AppResult {
+    let path = std::path::absolute(crate::config::preferences::path()?)?;
+    let root = status::directory(&path)?;
+    crate::features::autostart::reconcile(&path);
+    if !crate::config::preferences::current().desktop.enabled() {
+        // 1. 【桌面启动】【后台入口】明确启动后台时恢复托盘入口，快捷键开关仍采用保存值
+        crate::config::preferences::write(&path, "desktop", "tray_enabled", true.into())?;
+        crate::config::preferences::reload(&path)?;
+    }
+    let lock = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(root.join("service.lock"))?;
+    match lock.try_lock() {
+        Ok(()) => {}
+        Err(std::fs::TryLockError::WouldBlock) => return Ok(()),
+        Err(error) => return Err(error.into()),
+    }
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(serve(&path, &root))
+}
+
+/// 【桌面集成】【事件循环】按path和root加载配置，阻塞等待配置通知或桌面动作，返回资源错误
+async fn serve(path: &Path, root: &Path) -> crate::AppResult {
+    let parent = path.parent().ok_or("configuration has no parent")?;
+    std::fs::create_dir_all(parent)?;
+    let (sender, mut receiver) = mpsc::unbounded_channel();
+    #[cfg(target_os = "windows")]
+    let capture_worker = capture_worker::Worker::new()?;
+    let changes = sender.clone();
+    let watched = path.to_path_buf();
+    let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+        if event.is_ok_and(|event| {
+            (event.kind.is_modify() || event.kind.is_create() || event.kind.is_remove())
+                && event.paths.iter().any(|path| path == &watched)
+        }) {
+            let _ = changes.send(Event::Reload);
+        }
+    })?;
+    watcher.watch(parent, notify::RecursiveMode::NonRecursive)?;
+    let mut current: Option<Desktop> = None;
+    let mut workers: [Option<Worker>; 2] = [None, None];
+    let mut generations = [0, 0];
+    let mut status = status::Status::default();
+    let mut delayed = delayed_capture::Schedule::default();
+    let (menu_state, _) = watch::channel(tray::menu::State {
+        language: crate::ui::language::Language::current(),
+        delayed: false,
+    });
+    sender.send(Event::Reload)?;
+    loop {
+        let event = tokio::select! {
+            biased;
+            event = receiver.recv() => match event { Some(event) => event, None => break },
+            _ = delayed.wait() => Event::DelayDue,
+        };
+        match event {
+            Event::Reload => {
+                let config = match crate::config::preferences::load(path) {
+                    Ok(config) => config,
+                    Err(error) => {
+                        log::error!("【桌面集成】【读取配置】{error}");
+                        continue;
+                    }
+                };
+                let language = crate::ui::language::Language::resolve(
+                    std::env::var("MARK_SHOT_LANG").ok().as_deref(),
+                    config.ui.mode(config.language.as_deref()),
+                    sys_locale::get_locale().as_deref(),
+                );
+                menu_state.send_if_modified(|state| {
+                    if state.language == language {
+                        return false;
+                    }
+                    state.language = language;
+                    true
+                });
+                let next = config.desktop;
+                if !next.tray_enabled {
+                    delayed.cancel();
+                }
+                if current.as_ref() == Some(&next) {
+                    continue;
+                }
+                for (index, hotkey) in [true, false].into_iter().enumerate() {
+                    let changed = current.as_ref().is_none_or(|previous| {
+                        if hotkey {
+                            previous.shortcuts_enabled != next.shortcuts_enabled
+                                || previous.screenshot_shortcut != next.screenshot_shortcut
+                                || previous.active_window_shortcut != next.active_window_shortcut
+                        } else {
+                            previous.tray_enabled != next.tray_enabled
+                        }
+                    });
+                    if !changed {
+                        continue;
+                    }
+                    if let Some(worker) = workers[index].take() {
+                        worker.close().await;
+                    }
+                    generations[index] += 1;
+                    let enabled = if hotkey {
+                        next.shortcuts_enabled
+                    } else {
+                        next.tray_enabled
+                    };
+                    let registration = if hotkey {
+                        &mut status.shortcuts
+                    } else {
+                        &mut status.tray
+                    };
+                    *registration = if enabled {
+                        status::Registration::Registering
+                    } else {
+                        status::Registration::Disabled
+                    };
+                    if !enabled {
+                        continue;
+                    }
+                    let (stop, cancelled) = watch::channel(false);
+                    let reporter = Reporter {
+                        sender: sender.clone(),
+                        generation: generations[index],
+                        hotkey,
+                    };
+                    let bindings = hotkeys::Bindings {
+                        capture: next.screenshot_shortcut.clone(),
+                        #[cfg(target_os = "linux")]
+                        active_window: next.active_window_shortcut.clone(),
+                    };
+                    let menu = menu_state.subscribe();
+                    let task = tokio::spawn(async move {
+                        if hotkey {
+                            hotkeys::run(bindings, reporter, cancelled).await;
+                        } else {
+                            tray::run(reporter, cancelled, menu).await;
+                        }
+                    });
+                    workers[index] = Some(Worker { stop, task });
+                }
+                status::write(root, &status)?;
+                if !next.enabled() {
+                    break;
+                }
+                current = Some(next);
+            }
+            Event::Status(version, hotkey, message)
+                if version == generations[usize::from(!hotkey)] =>
+            {
+                if hotkey {
+                    status.shortcuts = message;
+                } else {
+                    status.tray = message;
+                }
+                status::write(root, &status)?;
+            }
+            Event::Action(Action::Quit, _) => break,
+            Event::Action(Action::Delay(seconds), _) => {
+                delayed.replace(seconds, std::time::Instant::now())
+            }
+            Event::Action(Action::CancelDelay, _) => delayed.cancel(),
+            Event::DelayDue => {
+                if delayed.take_due(std::time::Instant::now())
+                    && let Err(error) = crate::utils::spawn_self_activated(
+                        Action::Capture.arguments().unwrap(),
+                        None,
+                    )
+                {
+                    log::error!("【桌面集成】【延时截图】{error}");
+                }
+            }
+            Event::Action(action, token) => {
+                let immediate_capture = matches!(action, Action::Capture | Action::Fullscreen);
+                #[cfg(target_os = "linux")]
+                let immediate_capture = immediate_capture || action == Action::CaptureWindow;
+                if immediate_capture {
+                    delayed.cancel();
+                }
+                let Some(args) = action.arguments() else {
+                    continue;
+                };
+                #[cfg(target_os = "windows")]
+                let result = if matches!(action, Action::Capture | Action::Fullscreen) {
+                    capture_worker.submit(action)
+                } else {
+                    crate::utils::spawn_self_activated(args, token.as_deref())
+                };
+                #[cfg(not(target_os = "windows"))]
+                let result = crate::utils::spawn_self_activated(args, token.as_deref());
+                if let Err(error) = result {
+                    log::error!("【桌面集成】【启动操作】{error}");
+                }
+            }
+            _ => {}
+        }
+        menu_state.send_if_modified(|state| {
+            let pending = delayed.pending();
+            if state.delayed == pending {
+                return false;
+            }
+            state.delayed = pending;
+            true
+        });
+    }
+    delayed.cancel();
+    for worker in workers.into_iter().flatten() {
+        worker.close().await;
+    }
+    #[cfg(target_os = "windows")]
+    drop(capture_worker);
+    status::write(
+        root,
+        &status::Status {
+            shortcuts: status::Registration::Stopped,
+            tray: status::Registration::Stopped,
+        },
+    )?;
+    Ok(())
+}

@@ -1,0 +1,189 @@
+//! 【标注】【几何边界】统一计算逻辑边界、命中范围和重绘留量
+
+use super::{Annotation, AnnotationShape};
+use crate::theme::shadow;
+use tiny_skia::Rect;
+
+/// 【标注】【箭头头部】根据 stroke_width 与线段长度 len 计算头部长宽；返回长度与半宽，供绘制和边界共用
+pub fn arrow_head(stroke_width: f32, len: f32) -> (f32, f32) {
+    let arrow = &crate::config::get().annotations.arrow;
+    let head_len = (stroke_width * arrow.head_length)
+        .max(arrow.head_min)
+        .min(len * arrow.head_max);
+    (head_len, head_len * arrow.head_width)
+}
+
+impl Annotation {
+    /// 【标注】【边界更新】重算当前形状的逻辑边界；文字边界由字体排版更新，无返回值
+    pub fn update_bbox(&mut self) {
+        match &self.shape {
+            AnnotationShape::Rectangle { start, end, .. } => {
+                let pad = self.stroke_width / 2.0 + shadow::width_bonus() / 2.0;
+                self.bbox = Rect::from_ltrb(
+                    start.0.min(end.0) - pad,
+                    start.1.min(end.1) - pad,
+                    start.0.max(end.0) + pad,
+                    start.1.max(end.1) + pad,
+                )
+                .unwrap();
+            }
+            AnnotationShape::Arrow {
+                line,
+                style,
+                line_style,
+            } => {
+                if let Some(bounds) = crate::features::arrow::path::outline(
+                    line,
+                    *style,
+                    *line_style,
+                    self.stroke_width,
+                )
+                .map(|path| path.bounds())
+                .or_else(|| crate::features::line::geometry::anchor_bounds(line))
+                {
+                    self.bbox = bounds;
+                }
+            }
+            AnnotationShape::Redact { filter } => {
+                if let Some(bounds) = filter.bounds() {
+                    self.bbox = bounds;
+                }
+            }
+            AnnotationShape::Pen { points } => {
+                let min_x = points.iter().map(|p| p.0).fold(f32::INFINITY, f32::min);
+                let min_y = points.iter().map(|p| p.1).fold(f32::INFINITY, f32::min);
+                let max_x = points.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max);
+                let max_y = points.iter().map(|p| p.1).fold(f32::NEG_INFINITY, f32::max);
+
+                self.bbox = Rect::from_ltrb(min_x, min_y, max_x, max_y).unwrap();
+            }
+            AnnotationShape::Text { .. } => {}
+        }
+    }
+
+    /// 【标注】【笔迹尾部】返回未缓存尾段的重绘区域，包含描边与辉光留量
+    pub fn pen_active_tail_bbox(&self) -> Rect {
+        let pad = crate::renderer::visual_pad(self.stroke_width);
+        match &self.shape {
+            AnnotationShape::Pen { points } if points.len() >= 3 => {
+                let p_prev = points[points.len() - 2];
+                let p_last = points[points.len() - 1];
+                let mid = ((p_prev.0 + p_last.0) / 2.0, (p_prev.1 + p_last.1) / 2.0);
+                Rect::from_ltrb(
+                    mid.0.min(p_last.0) - pad,
+                    mid.1.min(p_last.1) - pad,
+                    mid.0.max(p_last.0) + pad,
+                    mid.1.max(p_last.1) + pad,
+                )
+                .unwrap_or(self.bbox)
+            }
+            AnnotationShape::Pen { points } if points.len() == 2 => {
+                let p0 = points[0];
+                let p1 = points[1];
+                Rect::from_ltrb(
+                    p0.0.min(p1.0) - pad,
+                    p0.1.min(p1.1) - pad,
+                    p0.0.max(p1.0) + pad,
+                    p0.1.max(p1.1) + pad,
+                )
+                .unwrap_or(self.bbox)
+            }
+            AnnotationShape::Pen { points } if points.len() == 1 => {
+                let p0 = points[0];
+                Rect::from_ltrb(p0.0 - pad, p0.1 - pad, p0.0 + pad, p0.1 + pad).unwrap_or(self.bbox)
+            }
+            _ => self.damage_bbox(false),
+        }
+    }
+
+    /// 【标注】【初步命中】判断稳定画布coordinates是否命中正文，未传持续视图时使用一比一窗口单位，返回布尔值
+    pub fn initial_hit_test(&self, coordinates: (f64, f64)) -> bool {
+        crate::features::annotation_selection::body_hit::initial(
+            self,
+            (coordinates.0 as f32, coordinates.1 as f32),
+            crate::features::annotation_style::window::WindowUnits::default(),
+        )
+    }
+
+    /// 【标注】【视觉留量】返回描边、阴影和文字外伸所需的逻辑边界留量
+    pub fn visual_pad(&self) -> f32 {
+        if let AnnotationShape::Redact { filter } = self.shape {
+            return 2.0_f32.max(2.0 * filter.style_scale);
+        }
+        let stroke_width = match &self.shape {
+            AnnotationShape::Text {
+                font_size,
+                outline: Some(_),
+                ..
+            } => crate::tools::text::text_outline_stroke_width(*font_size),
+            _ => self.stroke_width,
+        };
+        let letters_overhang = match &self.shape {
+            AnnotationShape::Text { font_size, .. } => font_size * 0.25,
+            _ => 0.0,
+        };
+        crate::renderer::visual_pad(stroke_width) + letters_overhang
+    }
+
+    /// 【标注】【重绘范围】根据 is_selected 决定是否包含操作框；返回完整逻辑重绘区域
+    pub fn damage_bbox(&self, is_selected: bool) -> Rect {
+        if crate::features::filter::focus::enabled(self)
+            && let Some(bounds) = self.frozen_bounds
+        {
+            return bounds;
+        }
+        if matches!(self.shape, AnnotationShape::Redact { .. }) {
+            if is_selected
+                && let Some(bounds) = crate::features::annotation_selection::region_frame::damage(
+                    self,
+                    Default::default(),
+                )
+            {
+                return bounds;
+            }
+            return self
+                .bbox
+                .outset(self.visual_pad(), self.visual_pad())
+                .unwrap_or(self.bbox);
+        }
+        if let Some(line) = self.shape.line() {
+            let body = self
+                .bbox
+                .outset(self.visual_pad(), self.visual_pad())
+                .unwrap_or(self.bbox);
+            if is_selected
+                && let Some(editing) = crate::features::line::drag::editing_bounds(
+                    line,
+                    crate::features::annotation_selection::chrome::bounds(self)
+                        .unwrap_or(self.bbox),
+                    crate::renderer::selection_chrome_pad()
+                        - crate::config::get().input.handle_hit_width * 0.5,
+                )
+            {
+                return body.join(&editing).unwrap_or(body);
+            }
+            return body;
+        }
+        let pad = if is_selected {
+            crate::renderer::selection_chrome_pad().max(self.visual_pad())
+        } else {
+            self.visual_pad()
+        };
+        let bounds = self.text_painted_bounds();
+        let mut body = Rect::from_ltrb(
+            bounds.left() - pad,
+            bounds.top() - pad,
+            bounds.right() + pad,
+            bounds.bottom() + pad,
+        )
+        .unwrap_or(self.bbox);
+        if is_selected
+            && let Some(frame) =
+                crate::features::annotation_selection::frame::bounds(self, Default::default())
+            && let Some(frame) = frame.outset(pad, pad)
+        {
+            body = body.join(&frame).unwrap_or(body);
+        }
+        body
+    }
+}
