@@ -192,21 +192,6 @@ impl Overlay {
                 self.surfaces[index].1.repaint()?;
                 None
             }
-            Event::ConfigureNotify(event) if self.image_size.is_some() => {
-                let size = super::super::density::logical(
-                    (event.width.into(), event.height.into()),
-                    self.display.ui_scale,
-                );
-                if self.image_size != Some(size)
-                    || self.surfaces[index].1.size != (event.width, event.height)
-                {
-                    self.image_size = Some(size);
-                    self.surfaces[index].1.size = (event.width, event.height);
-                    Some(OverlayEvent::CanvasResized { size })
-                } else {
-                    None
-                }
-            }
             Event::ClientMessage(event)
                 if event.type_ == self.display.atom("WM_PROTOCOLS")?
                     && event.data.as_data32()[0] == self.display.atom("WM_DELETE_WINDOW")? =>

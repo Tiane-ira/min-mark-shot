@@ -2,10 +2,7 @@
 
 use super::token;
 use crate::{
-    backend::{
-        capture_session::{CaptureSession, Result},
-        wayland::capture::stream::PipewireStream,
-    },
+    backend::wayland::capture::stream::PipewireStream,
     types::{CaptureResult, MonitorFrame, Output, StreamInfo},
 };
 use ashpd::desktop::{
@@ -13,6 +10,8 @@ use ashpd::desktop::{
     screencast::{CursorMode, Screencast, SelectSourcesOptions, SourceType, Streams},
 };
 use async_trait::async_trait;
+
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 struct Source {
     output: usize,
@@ -293,10 +292,9 @@ impl PortalCapture {
     }
 }
 
-#[async_trait]
-impl CaptureSession for PortalCapture {
+impl PortalCapture {
     /// 【Portal捕获】【下一帧】从既有流读取各输出，返回同一授权内的新帧，已关闭会话不重新申请权限
-    async fn next_frame(&mut self) -> Result<CaptureResult> {
+    pub(super) async fn next_frame(&mut self) -> Result<CaptureResult> {
         if self.session.is_none() {
             return Err("the portal capture session is closed".into());
         }
@@ -325,7 +323,7 @@ impl CaptureSession for PortalCapture {
     }
 
     /// 【Portal捕获】【会话关闭】先回收全部视频线程再关闭授权会话，重复调用不再发送Close，无参数
-    async fn close(&mut self) -> Result<()> {
+    pub(super) async fn close(&mut self) -> Result<()> {
         self.sources.clear();
         self.restore_token = None;
         if let Some(session) = self.session.take() {

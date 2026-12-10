@@ -3,12 +3,8 @@
 mod events;
 #[cfg(test)]
 mod events_tests;
-mod image_window;
 mod popup;
 mod presentation;
-mod scroll;
-#[cfg(test)]
-mod scroll_tests;
 mod text_input;
 
 use super::{connection::Display, surface::Surface};
@@ -25,15 +21,8 @@ pub struct Overlay {
     wake: task_wake::Source,
     pending: VecDeque<OverlayEvent>,
     deferred: Option<x11rb::protocol::Event>,
-    image_size: Option<(u32, u32)>,
-    image_minimum: (u32, u32),
     cursor_output: Option<usize>,
     suspended: bool,
-    scrolling: Option<usize>,
-    scroll_edges: Vec<Surface>,
-    scroll_outline: Option<(tiny_skia::Rect, f32, tiny_skia::Color)>,
-    panel_rect: Option<tiny_skia::Rect>,
-    panel_hidden: bool,
     repaint_after: Option<std::time::Instant>,
     previous_focus: Option<u32>,
     popup: Option<(u64, Surface)>,
@@ -69,15 +58,8 @@ impl Overlay {
             wake: task_wake::Source::new()?,
             pending: VecDeque::new(),
             deferred: None,
-            image_size: None,
-            image_minimum: (320, 240),
             cursor_output: None,
             suspended: false,
-            scrolling: None,
-            scroll_edges: Vec::new(),
-            scroll_outline: None,
-            panel_rect: None,
-            panel_hidden: false,
             repaint_after: None,
             previous_focus,
             popup: None,

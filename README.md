@@ -1,247 +1,86 @@
-<div align="center">
-  <img src="assets/hicolor/scalable/apps/mini-shot.svg" alt="Mini Shot logo" width="112" />
-  <h1>Mini Shot</h1>
-  <p>Native screenshot, annotation and screen recording for Linux and Windows.</p>
-  <p><strong>English</strong> | <a href="README.zh-CN.md">简体中文</a></p>
-  <p>
-    <a href="https://mini-shot.github.io/">
-      <img src="https://img.shields.io/badge/website-mark--shot.github.io-0d9488?labelColor=4a5054&style=flat-square" alt="Website" />
-    </a>
-    <a href="https://github.com/jswysnemc/mini-shot/releases">
-      <img src="https://img.shields.io/github/v/release/jswysnemc/mini-shot?color=6da0f2&labelColor=4a5054&label=release&style=flat-square&logo=github" alt="Release" />
-    </a>
-    <a href="https://gitter.im/mini-shot/community">
-      <img src="https://img.shields.io/badge/gitter-join%20chat-46bc99?labelColor=4a5054&style=flat-square&logo=gitter" alt="Gitter" />
-    </a>
-    <img src="https://img.shields.io/badge/language-Rust-dfb56c?labelColor=4a5054&style=flat-square&logo=rust" alt="Language: Rust" />
-    <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-28c0e7?labelColor=4a5054&style=flat-square" alt="Platform: Linux, Windows" />
-    <img src="https://img.shields.io/badge/display-Wayland%20%7C%20X11-9979d9?labelColor=4a5054&style=flat-square" alt="Display: Wayland, X11" />
-    <img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-92d076?labelColor=4a5054&style=flat-square" alt="License: MIT OR Apache-2.0" />
-  </p>
-</div>
+# Mini Shot
 
-Mini Shot freezes the screen, lets you select a region, annotate it, and then copy, save, pin,
-recognize, translate or upload the result. It is written in Rust and draws its own interface in
-software, so it does not depend on Qt, GTK or a web view.
+**English** | [简体中文](README.zh-CN.md)
 
-> **Status.** `main` contains the native Rust rewrite.
-> The earlier 0.1.x Qt implementation is preserved on the
-> [`qt-old`](https://github.com/jswysnemc/mini-shot/tree/qt-old) branch.
-> Linux on Wayland and X11 is the primary target. The Windows build runs, but
-> has not been fully verified on real Windows machines yet.
+A lightweight native screenshot, annotation, and pin-on-top tool written in Rust for Linux (X11 / Wayland) and Windows.
+
+No GPU UI runtime or external widget toolkit required — rendering runs directly via `tiny-skia` and `cosmic-text`.
 
 ## Features
 
-| Area | What you get |
-| --- | --- |
-| Capture | Region, multi-region, window, monitor and full-desktop capture, delayed capture, scrolling screenshots, headless capture with a JSON report |
-| Annotation | Pen, highlighter, line, arrow, rectangle, ellipse, shape markers, numbering, text, mosaic and blur, magnifier, ruler, laser pointer |
-| Editing | Move, resize and rotate annotations, multi-selection, undo and redo, canvas zoom and pan, export frame with padding and shadow |
-| Pinning | Pin a capture, an image file or the clipboard as an always-on-top window, preserving clipboard HTML/RTF formatting: readable local images are rendered, network/unreadable images become labelled placeholders, image paragraphs become aligned rows, and `align`/centre layouts are kept (embedded RTF images and Office vector objects are not included), with OCR text selection and translation |
-| OCR | Built-in MNN local PP-OCRv5 and DeepSeek OCR API, editable result window, formula view with LaTeX copy, multi-row table selection and export to TSV, CSV, Markdown, HTML and LaTeX |
-| Translation | Bilibili Index-Translate, OpenAI, Anthropic, Gemini, Tencent, Baidu, Youdao, or a custom command |
-| Recording | MP4, MKV and GIF with pause and resume, system audio or microphone, hardware encoding where available |
-| Extras | QR code and barcode scanning, capture history, image upload, tray icon, global shortcut, built-in update check and updater, light and dark themes |
+- **Native screen capture** across Linux Wayland (wlroots/niri, KDE Plasma, GNOME portal), X11, and Windows
+- **Focused annotation tools**: selection resize, pick/transform, freehand pen, arrow (straight, solid, open head, curved control points), rectangle (stroke, fill, rounded corners, optional shadow), text (with inline editing & native IME), and filters (pixelate, blur, grayscale, invert, brighten, focus)
+- **Pin images on top** (`Ctrl+P`), or pin from file/clipboard (`--pin-image`, `--pin-clipboard`)
+- **System tray & global hotkeys** (`--background`) with delayed capture (1s / 3s / 5s / 10s / 30s) and autostart support
+- **Built-in Settings UI** accessible via tray menu, toolbar button (`Ctrl+,`), or `--settings`, with interactive key-capture shortcut binding
+- **Scriptable CLI & TOML config** for headless capture (`--capture-to`), display targeting (`-m`, `-f`, `-w`, `-r`), and appearance customization
 
-## Platform support
-
-| Platform | Capture | Notes |
-| --- | --- | --- |
-| Wayland: niri, Sway and other wlroots compositors | ext-image-copy-capture, wlr-screencopy | Window snapping on niri and Sway |
-| Wayland: KDE Plasma | KWin ScreenShot2, portal fallback | |
-| Wayland: GNOME | Desktop portal with PipeWire | The portal asks for permission on first use |
-| X11 | XGetImage with RandR | Window snapping through EWMH |
-| Windows | GDI | Experimental |
-
-Details and known limits are in [Platform support](docs/platform-support.md).
-
-On GNOME Wayland, install the optional extension from this checkout with
-`bash scripts/install-gnome-pin-extension.sh`, log out and back in, then run
-`gnome-extensions enable mini-shot-pin@jswysnemc`. It raises `mini-shot-pin` windows
-once when they appear and lets single-monitor capture (`--monitor`) pick the monitor under
-the pointer on multi-monitor setups. You can turn off Always on Top in GNOME's window menu
-afterward; exclusive fullscreen windows may still cover pins. Other Wayland compositors need
-`wlr-layer-shell` for client-controlled pinning.
-
-## Install
-
-### 1. Package managers (recommended)
-
-#### Arch Linux (AUR)
-
-Mini Shot is available in the Arch User Repository (AUR) as `mini-shot-bin` (prebuilt binary, recommended) and `mini-shot` (built from source) as mutually exclusive options:
+## Quick Start
 
 ```sh
-# Option A (recommended): install prebuilt binary
-yay -S mini-shot-bin
-# or with paru
-paru -S mini-shot-bin
+mini-shot                               # Interactive capture
+mini-shot -f -t c                       # Fullscreen to clipboard
+mini-shot -w -t c                       # Active window to clipboard (or niri screenshot action)
+mini-shot -m 1 -t f                     # Capture monitor 1 to file
+mini-shot --capture-to out.png -r 100,100x800x600  # Headless region capture
+mini-shot --pin-clipboard               # Pin clipboard image on screen
+mini-shot --background                  # Run tray service and global shortcuts
+mini-shot --settings                    # Open the Settings window
 ```
 
-To build locally from source instead:
+## Download & Build
+
+### Prebuilt Releases
+
+Download binaries from [Releases](https://github.com/Tiane-ira/min-mark-shot/releases):
+
+- **Windows (`x86_64`)**: `mini-shot-windows-x86_64.zip`
+- **Linux Debian / Ubuntu (`amd64` / `arm64`)**: `.deb` packages
+
+> [!NOTE]
+> macOS (ARM) is not supported yet.
+
+### Build from Source
+
+Requires Rust toolchain (`rust-toolchain.toml`, edition 2024).
+
+On Debian / Ubuntu, install the native build dependencies first:
 
 ```sh
-# Option B (alternative): build from source via AUR
-yay -S mini-shot
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends \
+  pkg-config clang libclang-dev libwayland-dev libxkbcommon-dev \
+  libxkbcommon-x11-dev libxcb1-dev libpipewire-0.3-dev \
+  libfontconfig-dev libfreetype-dev
 ```
 
-Note: Stable releases sync `mini-shot` and `mini-shot-bin` to the AUR automatically after GitHub Releases publication. You can verify the available version with `yay -Si mini-shot-bin`, or download `mini-shot-bin-*.pkg.tar.zst` directly from GitHub Releases and install with `sudo pacman -U`.
-
-#### Debian / Ubuntu
-
-Download the `.deb` package matching your distribution version and architecture from [Releases](https://github.com/jswysnemc/mini-shot/releases). For example, on Ubuntu 24.04 (x86_64):
+Then build with Cargo:
 
 ```sh
-sudo apt install ./mini-shot_0.2.8-1_amd64.ubuntu24.04.deb
-```
-
-Replace the filename with the package matching your distribution version and architecture.
-
-#### Fedora 43
-
-RPM packages are currently built for Fedora 43. Download the package for your architecture from [Releases](https://github.com/jswysnemc/mini-shot/releases), then install:
-
-```sh
-sudo dnf install ./mini-shot-0.2.8-1.fc43.x86_64.rpm
-```
-
-Replace the filename with the package matching your architecture.
-
-#### One-line Linux installer
-
-For automatic distribution/architecture detection, SHA-256 verification, installation, updates, and uninstallation on Linux:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/jswysnemc/mini-shot/main/scripts/install.sh | bash
-```
-
-#### Nix / NixOS
-
-Run directly via Flakes or integrate into your configuration:
-
-```sh
-nix run github:jswysnemc/mini-shot
-```
-
-### 2. Universal packages and portable archives
-
-- **AppImage**: Download `mini-shot-native-*-linux-x86_64.AppImage`, make it executable, and run:
-  ```sh
-  chmod +x mini-shot-native-*-linux-x86_64.AppImage
-  ./mini-shot-native-*-linux-x86_64.AppImage
-  ```
-- **Flatpak**: Download the `.flatpak` bundle and install with `flatpak install mini-shot-native-*-linux-x86_64.flatpak`.
-- **Portable archive**: Download the Linux `.tar.gz` or Windows `.zip` archive from [Releases](https://github.com/jswysnemc/mini-shot/releases), extract, and run.
-- **Windows installer**: Download `mini-shot-native-*-windows-x86_64-msvc-setup.exe` and follow the setup wizard.
-
-The release page contains a collapsed file list with SHA-256 values. See [Installation](docs/installation.md) for download verification and detailed format specifications.
-
-### 3. Build from source
-
-To build from source, Rust 1.95 or newer is required; `rustup` picks the pinned toolchain from
-`rust-toolchain.toml` automatically.
-
-```sh
-git clone https://github.com/jswysnemc/mini-shot.git
-cd mini-shot
-bash scripts/packaging/install_dependencies.sh   # Debian, Ubuntu, Fedora or Arch
+git clone https://github.com/Tiane-ira/min-mark-shot.git
+cd min-mark-shot
 cargo build --release --locked
-./target/release/mini-shot --help
 ```
-
-Prebuilt packages include the recording media library. Source builds need to build it separately;
-see [Installation](docs/installation.md) for that step and per-distribution dependencies.
-
-## Quick start
-
-```sh
-mini-shot                    # select a region, then annotate it
-mini-shot -r -t c            # drag a region and copy it immediately
-mini-shot -m -f -t s         # save the monitor under the pointer
-mini-shot --scroll           # scrolling screenshot
-mini-shot --ocr              # recognize text in a region
-mini-shot --record           # open the recording controller
-mini-shot --pin-clipboard    # pin the clipboard image, rich text or text; Mini Shot copies keep their device pixel ratio, local images render, network images become placeholders
-mini-shot picture.png        # annotate an existing image
-mini-shot --settings         # open preferences
-```
-
-Bind `mini-shot` to a key in your compositor, or enable the built-in global shortcut and tray icon
-in the settings window. In the editor, `Enter` finishes, `Ctrl+C` copies, `Ctrl+S` saves, `Ctrl+P`
-pins and `Esc` cancels.
 
 ## Documentation
 
-| Document | Content |
-| --- | --- |
-| [Installation](docs/installation.md) | Build dependencies, building, the media library, packages |
-| [Nix](docs/nix.md) | Native package, development shell and Flake checks |
-| [Usage](docs/usage.md) | Capture modes, finishing a capture, pinning, history, scanning, upload, command line |
-| [Annotation tools](docs/annotation-tools.md) | Every tool, selection editing and the export frame |
-| [Shortcuts](docs/shortcuts.md) | Default key bindings and how to change them |
-| [Configuration](docs/configuration.md) | Configuration file, settings window, environment variables, data locations |
-| [OCR and translation](docs/ocr-and-translation.md) | Models, runtime, result window, translation services |
-| [Screen recording](docs/recording.md) | Formats, audio, control commands, platform paths |
-| [Desktop integration](docs/desktop-integration.md) | Compositor key bindings, global shortcut, tray, background service |
-| [Platform support](docs/platform-support.md) | Per-desktop capabilities and limits |
-| [Interface fonts](doc/ui-fonts.md) | Fontconfig matching and font rendering on Linux |
-| [Development](docs/development.md) | Repository layout, architecture, tests, packaging |
+Full guides live under [docs/](docs/README.md) ([简体中文](docs/zh-CN/README.md)):
 
-Chinese versions are in [docs/zh-CN](docs/zh-CN/README.md).
-
-## Contributing
-
-Bug reports and pull requests are welcome in the
-[issue tracker](https://github.com/jswysnemc/mini-shot/issues). Include the desktop environment,
-the display protocol and the output of `mini-shot --version` in bug reports.
-[Development](docs/development.md) describes the checks a change is expected to pass.
-
-## Acknowledgments
-
-Thanks to all [contributors](https://github.com/jswysnemc/mini-shot/graphs/contributors) who have
-submitted pull requests to Mini Shot:
-
-- **0.2.8:** [@Crescentm](https://github.com/Crescentm) (#242),
-  [@Asanilo](https://github.com/Asanilo) (#241),
-  [@hup2c](https://github.com/hup2c) (#233, #237),
-  [@VedaChen](https://github.com/VedaChen) (#235)
-- **Previous releases:** [@mlfc666](https://github.com/mlfc666),
-  [@poiuntwl](https://github.com/poiuntwl),
-  [@suinxinliulang](https://github.com/suinxinliulang),
-  [@522247020](https://github.com/522247020),
-  [@chengongliang](https://github.com/chengongliang),
-  [@arkhan](https://github.com/arkhan),
-  [@san-ren](https://github.com/san-ren),
-  [@IAKSH](https://github.com/IAKSH),
-  [@eacheat53](https://github.com/eacheat53),
-  [@moliyu](https://github.com/moliyu),
-  [@GodKeawa](https://github.com/GodKeawa),
-  [@arpagon](https://github.com/arpagon),
-  [@sommio](https://github.com/sommio),
-  [@vlenio](https://github.com/vlenio),
-  [@with1874](https://github.com/with1874),
-  [@FitzzZOwO](https://github.com/FitzzZOwO),
-  [@webfrogs](https://github.com/webfrogs),
-  [@tystudio-26020701](https://github.com/tystudio-26020701),
-  [@JimMoen](https://github.com/JimMoen),
-  [@kogekiplay](https://github.com/kogekiplay),
-  [@suif4599](https://github.com/suif4599),
-  [@everyx](https://github.com/everyx),
-  [@rsp4jack](https://github.com/rsp4jack),
-  [@chenydev](https://github.com/chenydev),
-  [@starknt](https://github.com/starknt),
-  [@changye-chen](https://github.com/changye-chen),
-  [@mengdehong](https://github.com/mengdehong)
-
-## Links
-
-- [LINUX DO](https://linux.do/)
+- [Usage & CLI](docs/usage.md)
+- [Annotation Tools](docs/annotation-tools.md)
+- [Keyboard Shortcuts](docs/shortcuts.md)
+- [Configuration & Settings](docs/configuration.md)
+- [Desktop Integration & Tray](docs/desktop-integration.md)
+- [Platform Support](docs/platform-support.md)
+- [Development Guide](docs/development.md)
+- [Linux UI Fonts & Rendering](doc/ui-fonts.md)
 
 ## License
 
-Mini Shot is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your
-option. The native Wayland interface, the capture backends and parts of the editor are based on
-LumineCapture, which uses the same dual license. Bundled fonts are covered by the SIL Open Font
-License ([Inter](assets/fonts/LICENSE-OFL.txt),
-[Mini Shot Numerals](assets/fonts/LICENSE-NUMERALS.txt)); toolbar icons are covered by the
-[MIT license](assets/icons/mini-shot/LICENSE).
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
+
+Bundled asset licenses:
+
+- `assets/fonts/Inter-*.ttf`: [SIL Open Font License 1.1](assets/fonts/LICENSE-OFL.txt)
+- `assets/fonts/MiniShotNumerals.otf`: [Font License](assets/fonts/LICENSE-NUMERALS.txt)
+- `assets/icons/mini-shot/`: [Lucide ISC License](assets/icons/mini-shot/LICENSE)

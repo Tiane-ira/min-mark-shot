@@ -67,7 +67,6 @@ pub enum InputRegion {
 
 pub struct SurfaceData {
     pub background: Option<Background>,
-    pub(crate) scroll_layer: Option<crate::backend::wayland::overlay::scroll_layer::ScrollLayer>,
     pub role: Role,
     pub surface: wl_surface::WlSurface,
     pub viewport: Option<wp_viewport::WpViewport>,

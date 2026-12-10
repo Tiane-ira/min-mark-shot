@@ -2,99 +2,42 @@
 
 [English](../platform-support.md) | **简体中文**
 
-Mini Shot 根据当前桌面实际提供的协议选择后端，不依据发行版或桌面的名称。
-获取像素、枚举窗口和保持窗口置顶是相互独立的能力，因此可能出现其中一项可用而另一项不可用的情况。
+Mini Shot 根据当前运行环境的会话类型自动选择截图、覆盖层、剪贴板及输入法后端。
 
-## 概览
+> [!NOTE]
+> 目前暂不支持 macOS（ARM）。
 
-| 环境 | 截图 | 编辑器窗口 | 剪贴板 |
+## 后端能力对照
+
+| 环境 | 截图采集 | 覆盖层窗口 | 剪贴板 |
 | --- | --- | --- | --- |
-| niri、Sway 等 wlroots 合成器 | ext-image-copy-capture、wlr-screencopy，可回退到门户 | layer-shell 或 xdg-shell | ext 或 wlr 数据控制协议 |
-| KDE Plasma（Wayland） | KWin ScreenShot2，其次为上述协议 | layer-shell 或 xdg-shell | 数据控制协议，可回退到 Xwayland |
-| GNOME（Wayland） | ScreenCast 门户与 PipeWire | xdg-shell | Xwayland 选择区桥接 |
-| X11 | XGetImage、RandR，指针使用 XFixes | 原生 X11 窗口 | CLIPBOARD 与 PRIMARY |
-| Windows | GDI | 原生窗口 | 系统剪贴板：PNG、DIBV5、Unicode 文本 |
+| wlroots / niri / Sway | `ext-image-copy-capture`、`wlr-screencopy`，可回退门户 | `layer-shell` 或 `xdg-shell` | `ext-data-control` / `wlr-data-control` |
+| KDE Plasma（Wayland） | KWin `ScreenShot2`（可设 `kde_kwin_screenshot = false` 走门户） | `layer-shell` 或 `xdg-shell` | 数据控制协议或 Xwayland |
+| GNOME（Wayland） | XDG ScreenCast 门户 + PipeWire | `xdg-shell` | Xwayland 剪贴板桥接 |
+| X11 | `XGetImage`、RandR、XFixes 光标 | 原生 X11 窗口 | `CLIPBOARD` 与 `PRIMARY` |
+| Windows（`x86_64`） | Win32 GDI | 原生 Win32 窗口 | 系统剪贴板（`PNG`、`DIBV5`、文本） |
 
-在 Linux 上，会话类型决定使用的协议。Wayland 会话即使设置了 `DISPLAY` 也使用 Wayland，
-因为 Xwayland 无法获取 Wayland 桌面的画面。`MINI_SHOT_BACKEND` 和 `MINI_SHOT_CAPTURE`
-可以覆盖自动选择，见[配置](configuration.md#环境变量)。
+在 Linux 上，只要处于 Wayland 会话，即使存在 `DISPLAY` 环境变量也会优先走 Wayland 后端；需要调试切换时可通过 `MINI_SHOT_BACKEND` 和 `MINI_SHOT_CAPTURE` 覆盖（见[配置](configuration.md)）。
 
-## 功能对照
+## 输入法与文件保存对话框
 
-| 功能 | wlroots、niri | KDE Wayland | GNOME Wayland | X11 | Windows |
-| --- | --- | --- | --- | --- | --- |
-| 区域与全屏截图 | 支持 | 支持 | 支持，通过门户 | 支持 | 支持 |
-| 多显示器截图 | 支持 | 支持 | 支持 | 支持 | 支持 |
-| 活动窗口截图（`-w`） | 仅 niri，且必须复制 | 支持 | 不支持 | 支持 | 支持 |
-| 框选时吸附窗口 | niri 与 Sway | 支持 | 不支持 | 支持 | 支持 |
-| 界面区域识别 | 支持 | 支持 | 支持 | 支持 | 支持 |
-| 贴图置顶 | 需要 layer-shell | 需要 layer-shell | 不支持 | 支持 | 支持 |
-| 全局快捷键 | 门户 | 门户 | 门户 | 支持 | 支持 |
-| 托盘图标 | 支持 | 支持 | 需要扩展 | 支持 | 支持 |
-| 屏幕录制 | 支持 | 支持 | 通过门户 | 支持 | 支持 |
-
-文字输入法在 Wayland 上通过 text-input-v3 支持（覆盖文字标注、Layer 覆盖层及设置和弹窗中的单行输入框），在 X11 上通过 XIM 支持。
-“另存为”在 Linux 上调用 `org.freedesktop.portal.FileChooser` 门户，在 Windows 上调用原生 `IFileSaveDialog`。
-
-“界面区域识别”在所有平台上都可从冻结画面查找矩形区域。Windows 同时启用区域识别与窗口识别时，
-还会使用 UI Automation 提供的控件边界与祖先路径。
-“吸附窗口”使用桌面提供的真实窗口几何信息，需要针对具体桌面的数据来源。
+- **输入法支持**：Wayland 使用 `text-input-v3`，X11 使用 `XIM`，Windows 使用原生 IME。
+- **另存为对话框**：Linux 调用 `org.freedesktop.portal.FileChooser` 门户，Windows 调用原生 `IFileSaveDialog`。
 
 ## 各环境说明
 
-### niri、Sway 与 wlroots 合成器
+- **niri**：`-w` 通过 niri 原生截图动作捕获活动窗口（直接写入剪贴板，建议配合 `mini-shot -w -t c` 使用）。
+- **KDE Wayland**：默认走 KWin `ScreenShot2`，或按需回退桌面门户并记住恢复令牌。
+- **GNOME Wayland**：通过 ScreenCast 门户授权截图（自动保存恢复令牌）；贴图置顶与托盘图标依赖桌面本身或扩展支持。
+- **X11**：按物理像素采集画面，贴图置顶使用 `_NET_WM_STATE_ABOVE`。
+- **Windows**：发布 `mini-shot-windows-x86_64.zip` 便携包，原生实现 GDI 截屏、Win32 覆盖层/设置/贴图窗口、托盘与全局热键。
 
-- 窗口几何信息来自 niri 或 Sway 的 IPC。其他合成器目前没有窗口数据来源，只能使用图像识别和手动框选。
-- 在 niri 上，活动窗口截图通过合成器自身的截图动作完成，该动作会写入剪贴板。
-  因此完成动作必须包含复制：`mini-shot -w -t c`。
-- 在 niri 上，编辑器默认使用 layer-shell 覆盖层，见[桌面集成](desktop-integration.md#编辑器窗口类型)。
+## 提交平台反馈
 
-### KDE Plasma
-
-- 截图使用 KWin 的 ScreenShot2 接口。在 `[capture]` 中设置 `kde_kwin_screenshot = false`
-  后改用桌面门户。
-- KWin 通过一次性快照脚本提供可见窗口边界和堆叠顺序。
-- KDE Wayland 虚拟机已验证截图、标注、贴图编辑、设置、录屏、长截图及快捷键，
-  包括关闭图像识别后的窗口识别、遮挡和最小化过滤。
-
-### GNOME
-
-- 首次截图时门户会弹出对话框，由用户选择显示器。截图成功后授权会被记住；失效的恢复令牌会自动重试，
-  热插拔显示器在门户授权后读取。缺少 `zwp_linux_dmabuf` 或 `xdg-output` 的沙箱会话会自动回退到共享内存缓冲与
-  `wl_output` 逻辑几何。
-- GNOME 不提供 layer-shell 和数据控制协议。Mini Shot 使用普通窗口，并通过 Xwayland 复制内容，
-  因此剪贴板功能要求 Xwayland 可用。
-- 缺少 `wlr-layer-shell` 时，GNOME 多屏下的单显示器模式（`--monitor` 或 `[capture] freeze_scope = "cursor-screen"`）会默认使用第一个输出。Linux 安装包已将可选的 `mini-shot-pin@jswysnemc` GNOME Shell 扩展安装至 `/usr/share/gnome-shell/extensions/`（源码构建可执行 `scripts/install-gnome-pin-extension.sh`），启用后既可置顶贴图窗口，也能通过 D-Bus 查询当前光标所在的显示器。
-- GNOME 没有公开接口用于获取活动窗口和窗口几何信息，`-w` 与窗口吸附会报告不支持。
-- 托盘需要提供 StatusNotifierItem 的扩展。
-- GNOME Wayland 虚拟机回归覆盖门户截图、标注、贴图编辑、设置、录屏、长截图、快捷键，
-  以及通过 Xwayland 传输大 PNG。
-
-### X11
-
-- 截图使用物理像素，不按各显示器的 DPI 重新采样。
-- 活动窗口截图包含前台窗口客户区的可见部分。
-- 贴图置顶使用 `_NET_WM_STATE_ABOVE`，是否生效由窗口管理器决定。
-- Xfce 4.20／Xorg 21.1.26 虚拟机已验证截图、客户区、指针、标注、贴图、设置、
-  快捷键、录屏、长截图和大数据剪贴板传输。
-- 显示器热插拔、混合 DPI 硬件、KDE X11 和旧版 GNOME Xorg 尚未验证。
-
-### Windows
-
-- 截图、编辑、剪贴板、保存、贴图、文字识别和录制均已使用 Windows 原生接口实现。
-- 窗口吸附使用窗口列表、DWM 边框范围和 UI Automation。
-- 组件选择缓存 UI Automation 路径，并由独立线程补充查询响应较慢的控件接口。`Tab` 切换整窗与组件，
-  滚轮切换外层容器和内部组件。
-- 目前的验证依赖 Wine 中的自动化运行和交叉编译检查。真实 Windows 设备、混合 DPI
-  的多显示器环境以及系统输入法尚未完成全部验证，请把 Windows 版本视为实验性版本。
-
-## 报告平台问题
-
-报告缺陷时请附上以下信息：
+反馈系统或桌面兼容问题时，建议附带以下信息与日志：
 
 ```sh
 mini-shot --version
-echo "$XDG_SESSION_TYPE $XDG_CURRENT_DESKTOP"
 mini-shot --list-displays
-mini-shot --debug-log /tmp/mini-shot.log     # 重现问题后附上该文件
+mini-shot --debug-log /tmp/mini-shot.log
 ```

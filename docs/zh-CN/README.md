@@ -2,28 +2,15 @@
 
 [English](../README.md) | **简体中文**
 
-本目录的文档说明 Mini Shot 的原生 Rust 版本（0.2.0）。
-
-## 使用文档
-
-| 文档 | 适用场景 |
-| --- | --- |
-| [使用说明](usage.md) | 截图、完成截图、贴图、使用命令行 |
-| [标注工具](annotation-tools.md) | 了解各工具的用途，以及如何编辑已有标注 |
-| [快捷键](shortcuts.md) | 查询或修改按键 |
-| [配置](configuration.md) | 编辑配置文件，查找数据存放位置 |
-| [桌面集成](desktop-integration.md) | 在合成器中绑定按键，启用托盘图标或全局快捷键 |
-| [平台支持](platform-support.md) | 确认当前桌面支持哪些功能 |
-
-## 开发文档
+Mini Shot `0.1.0` 使用与开发文档。
 
 | 文档 | 内容 |
 | --- | --- |
-| [开发说明](development.md) | 仓库结构、架构、检查项、打包 |
-
-## 约定
-
-- 命令中的 `mini-shot` 指构建或安装得到的可执行文件。在源码目录中请使用
-  `./target/release/mini-shot`。
-- `~/.config/mini-shot/` 这类路径是 Linux 的默认位置，Windows 的对应位置见[配置](configuration.md)。
-- 按键名称与配置文件一致，例如 `Ctrl+Shift+S`、`Return`、`Escape`。
+| [使用方式](usage.md) | 交互式截图、命令行参数、输出目标与桌面贴图 |
+| [标注工具](annotation-tools.md) | 选区、选择、画笔、箭头、矩形、文字、滤镜与画布操作 |
+| [快捷键](shortcuts.md) | 默认编辑按键、选区微调与按键捕捉录入 |
+| [配置与设置](configuration.md) | 配置文件路径、设置页面、TOML 配置项与环境变量 |
+| [桌面集成](desktop-integration.md) | 后台托盘、延时截图、全局快捷键与开机自启 |
+| [平台支持](platform-support.md) | Wayland（wlroots/KDE/GNOME）、X11 与 Windows 平台特性 |
+| [开发说明](development.md) | 代码目录结构、架构概要、构建与测试命令 |
+| [Linux 界面字体](../../doc/zh-CN/ui-fonts.md) | Linux 下的 Fontconfig 字体匹配与渲染规则 |

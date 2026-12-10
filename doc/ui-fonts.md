@@ -1,36 +1,33 @@
 # Linux UI Fonts and Rendering
 
-This document describes how Mark Shot matches interface fonts, applies rendering rules, and reloads configuration on Linux.
+This document describes how Mini Shot resolves interface fonts and applies text rendering settings on Linux.
 
 ## Font Matching Rules
 
-Mark Shot interface controls (including settings, hint overlays, OCR and translation panels, and pinned image context menus) handle fonts as follows:
+Mini Shot resolves UI fonts (for the Settings window, toasts, context menus, and toolbar tooltips) as follows:
 
-1. **Fontconfig Default Sans-Serif**: The application queries Fontconfig for the system default sans-serif font family. This reflects Fontconfig configuration and is not guaranteed to match desktop UI font settings stored independently by KDE or GNOME.
-2. **Interface Exceptions**: Controls requiring dedicated layout constraints retain explicitly specified families; for example, OCR table headers continue using DejaVu Sans.
-3. **Built-in Fallback**: If font matching fails or no suitable font is found, the application falls back to the bundled Inter font to keep interface text readable.
-4. **Independent Annotation Text**: Canvas text annotations in screenshot captures use an independent layout and export path; canvas text does not automatically follow the Fontconfig default font.
+1. **Fontconfig default sans-serif**: The application queries Fontconfig for the system default `sans-serif` family. This reflects Fontconfig rules rather than independent desktop environment UI settings unless those tools write to Fontconfig.
+2. **Built-in fallback**: If Fontconfig does not return a usable sans-serif font, Mini Shot falls back to the bundled `Inter` font family so UI text stays legible.
+3. **Independent annotation fonts**: The Text annotation tool uses its own font selection and export pipeline, so annotation text does not automatically follow the Fontconfig UI default.
 
 ## Rendering Parameters
 
-On Linux, Mark Shot checks the matched font weight and pixel size against Fontconfig rules, honoring:
+On Linux, Mini Shot honors Fontconfig properties for the matched font weight and pixel size:
 
-- **Antialias**: Smooth contour rendering.
-- **Hinting and Hintstyle**: None, Slight, Medium, and Full hinting levels.
-- **Autohint**: System automatic hinting flags.
-- **Subpixel Geometry (RGBA)**: RGB, BGR, VRGB, and VBGR subpixel orders.
-- **LCD Filter**: Configured subpixel filtering algorithms.
-- **Embedded Bitmap**: Size-dependent embedded bitmaps where configured.
+- **Antialias**: Smooths glyph outlines.
+- **Hinting & Hintstyle**: Supports `none`, `slight`, `medium`, and `full`.
+- **Autohint**: Follows Fontconfig's autohint preference.
+- **RGBA subpixel layout**: Supports RGB, BGR, VRGB, and VBGR.
+- **LCD filter**: Applies configured subpixel filtering.
+- **Embedded bitmap**: Honors embedded bitmap preferences when enabled.
 
-### Transparent Background Optimization
+### Text on Translucent Surfaces
 
-When rendering text over translucent surfaces, Mark Shot automatically applies grayscale antialiasing to reduce color fringing from subpixel layouts.
+When rendering UI text on transparent or semi-transparent regions, Mini Shot uses grayscale antialiasing to prevent colored fringing caused by subpixel AA on alpha backgrounds.
 
-## Reloading Font Configuration
+## Reloading Fontconfig Changes
 
-Mark Shot does not watch Fontconfig configuration files at runtime.
+Mini Shot does not watch Fontconfig files dynamically at runtime. After editing Fontconfig rules or installing fonts:
 
-When updating Fontconfig rules or installing new fonts:
-
-1. **Standard restart**: Exit and launch Mark Shot again.
-2. **Background standby**: If background standby or tray residency is enabled, quit the standby process completely from the tray menu before relaunching.
+1. Close any running Mini Shot capture or Settings window.
+2. If running in background tray mode (`--background`), quit from the tray menu and start `mini-shot` again.

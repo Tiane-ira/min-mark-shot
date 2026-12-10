@@ -13,4 +13,3 @@ mod popup_grab;
 mod surface;
 mod wait;
 pub mod window;
-pub mod windows;

@@ -268,20 +268,6 @@ async fn capture_one(
 
 #[async_trait]
 impl CaptureMethod for KdeMethod {
-    /// 【持续捕获】【KWin会话】按 outputs 创建复用当前运行时总线的捕获后端，返回固定目标会话
-    async fn open_session(
-        &self,
-        outputs: &[Output],
-    ) -> crate::backend::capture_session::Result<
-        Box<dyn crate::backend::capture_session::CaptureSession>,
-    > {
-        let method = Self::with_cursor(self.include_cursor);
-        let _ = method.session_bus().await?;
-        Ok(crate::backend::capture_session::repeated(
-            Box::new(method),
-            outputs,
-        ))
-    }
     async fn capture_frame(&self, outputs: &[Output]) -> Result<CaptureResult, Box<dyn Error>> {
         let inner = async {
             let connection = self.session_bus().await?;

@@ -4,10 +4,7 @@ mod session;
 mod token;
 
 use crate::{
-    backend::{
-        CaptureMethod,
-        capture_session::{self, CaptureSession},
-    },
+    backend::CaptureMethod,
     types::{CaptureResult, Output},
 };
 use async_trait::async_trait;
@@ -48,16 +45,5 @@ impl CaptureMethod for PortalMethod {
             log::error!("【Portal捕获】【单次关闭】{error}");
         }
         result.map_err(|error| error as Box<dyn std::error::Error>)
-    }
-
-    /// 【Portal捕获】【持续会话】按 outputs 建立可复用授权与视频流，返回持续捕获接口，不在每一帧重开会话
-    async fn open_session(
-        &self,
-        outputs: &[Output],
-    ) -> capture_session::Result<Box<dyn CaptureSession>> {
-        Ok(Box::new(
-            session::PortalCapture::open(outputs, self.connection.as_ref(), self.include_cursor)
-                .await?,
-        ))
     }
 }

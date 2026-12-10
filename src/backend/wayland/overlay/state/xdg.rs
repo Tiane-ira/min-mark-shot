@@ -115,10 +115,6 @@ impl WindowHandler for OverlayState {
             self.image_maximized = configure.is_maximized();
             self.image_window = Some(actual);
             window.set_window_geometry(0, 0, actual.0, actual.1);
-            self.events
-                .retain(|event| !matches!(event, OverlayEvent::CanvasResized { .. }));
-            self.events
-                .push_back(OverlayEvent::CanvasResized { size: actual });
         }
     }
 

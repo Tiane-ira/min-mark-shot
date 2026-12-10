@@ -1,110 +1,72 @@
-# Shortcuts
+# Keyboard Shortcuts
 
 **English** | [简体中文](zh-CN/shortcuts.md)
 
-These are the default bindings inside the editor. The global shortcut that starts a capture is
-separate; see [Desktop integration](desktop-integration.md).
+Default key bindings inside the capture overlay. Global shortcuts that launch a capture are configured separately under `[desktop]` / **Settings → General**.
 
-During Windows screenshot selection, `Tab` switches between the whole window and detected
-controls. This contextual key requires both region and window detection; it does not apply while
-typing, dragging, or editing a confirmed selection. The scroll wheel switches control hierarchy.
+## Finish & Editor Actions
 
-## Finishing and general actions
-
-| Action | Default | Configuration key |
+| Action | Default Key | Config Key |
 | --- | --- | --- |
-| Accept with the default finish action | `Return` | `accept` |
-| Copy | `Ctrl+C` | `copy` |
+| Accept (default action) | `Return` | `accept` |
+| Copy to clipboard | `Ctrl+C` | `copy` |
 | Save | `Ctrl+S` | `save` |
-| Save as | `Ctrl+Alt+S` | `save_as` |
-| Pin | `Ctrl+P` | `pin` |
+| Save As | `Ctrl+Alt+S` | `save_as` |
+| Pin on screen | `Ctrl+P` | `pin` |
+| Open Settings | `Ctrl+,` | `settings` |
 | Cancel | `Escape` | `cancel` |
 | Undo | `Ctrl+Z` | `undo` |
 | Redo | `Ctrl+Shift+Z`, `Ctrl+Y` | `redo` |
 | Select all annotations | `Ctrl+A` | `select_all` |
-| Delete | `Delete`, `Backspace` | `delete` |
-| Scrolling screenshot | `Ctrl+Shift+S` | `scroll_capture` |
-| Capture history | `Ctrl+H` | `history` |
-| Settings | `Ctrl+,` | `settings` |
-| Switch light and dark theme | `Ctrl+Shift+L` | `toggle_theme` |
-| Hide or show the toolbars | `Space` | `toggle_ui` |
-| Toggle the pointer loupe | `Shift+M` | `toggle_magnifier` |
-| Increase size | `]` | `size_up` |
-| Decrease size | `[` | `size_down` |
+| Delete selected annotations | `Delete`, `Backspace` | `delete` |
+| Toggle toolbar & panels | `Space` | `toggle_ui` |
+| Toggle pointer magnifier | `Shift+M` | `toggle_magnifier` |
+| Toggle light/dark theme | `Ctrl+Shift+L` | `toggle_theme` |
+| Increase width / size | `]` | `size_up` |
+| Decrease width / size | `[` | `size_down` |
 
-## Recording
+Actions available without a default key binding (configurable under `[keys]`):
+`clear_annotations`, `toggle_scope`, `toggle_toolbar_layout`.
 
-| Action | Default | Configuration key |
-| --- | --- | --- |
-| Record video | `Ctrl+Shift+R` | `record_video` |
-| Record GIF | `Ctrl+Shift+G` | `record_gif` |
-| Pause or resume | `Ctrl+Shift+P` | `record_pause` |
-| Stop | `Ctrl+Shift+E` | `record_stop` |
+## Annotation Tools
 
-With background desktop integration enabled, `record_video` and `record_stop` are also registered as global shortcuts: `record_video` opens capture directly in recording region selection, and `record_stop` stops and saves an active recording from any app; see [Desktop integration](desktop-integration.md).
-
-## Tools
-
-| Tool | Default | Configuration key |
+| Tool | Default Key | Config Key |
 | --- | --- | --- |
 | Selection | `S` | `tool_selection` |
-| Pick | `V` | `tool_pick` |
+| Pick / Transform | `V` | `tool_pick` |
+| Text | `T` | `tool_text` |
 | Pen | `P` | `tool_pen` |
-| Highlighter | `H` | `tool_highlighter` |
-| Line | `D` | `tool_line` |
 | Arrow | `A` | `tool_arrow` |
 | Rectangle | `R` | `tool_rectangle` |
-| Ellipse | `C` | `tool_circle` |
-| Marker | `K` | `tool_marker` |
-| Text | `T` | `tool_text` |
-| Number | `N` | `tool_number` |
-| Numbered arrow | `Shift+N` | `tool_numerated_arrow` |
-| Redact | `M`, `X` | `tool_redact` |
-| Magnifier | `Z` | `tool_magnifier` |
-| Ruler | `U` | `tool_ruler` |
-| Laser | `G` | `tool_laser` |
-| Eyedropper | `I` | `tool_eyedropper` |
-| OCR | `O` | `tool_ocr` |
+| Filter / Redact | `M`, `X` | `tool_redact` |
 
-## Moving and resizing the selection
+## Selection Nudge & Resize
 
-| Action | Default | Configuration key |
+| Action | Default Key | Config Key |
 | --- | --- | --- |
-| Move by 1 pixel | Arrow keys | `move_left`, `move_right`, `move_up`, `move_down` |
-| Move by 10 pixels | `Shift` + arrow keys | `move_*_fast` |
-| Resize by 1 pixel | `Alt` + arrow keys | `resize_left`, `resize_right`, `resize_up`, `resize_down` |
-| Resize by 10 pixels | `Alt+Shift` + arrow keys | `resize_*_fast` |
+| Move 1 px | Arrow keys | `move_left`, `move_right`, `move_up`, `move_down` |
+| Move 10 px | `Shift` + Arrow keys | `move_*_fast` |
+| Resize 1 px | `Alt` + Arrow keys | `resize_left`, `resize_right`, `resize_up`, `resize_down` |
+| Resize 10 px | `Alt+Shift` + Arrow keys | `resize_*_fast` |
 
-The step sizes are `nudge` and `nudge_fast` in `[selection]`.
+Step sizes come from `[selection] nudge` (`1`) and `nudge_fast` (`10`).
 
-## Actions without a default key
+## Modifier Keys While Editing
 
-These actions are available from the toolbar and can be given a key:
-`open_with`, `extensions`, `upload`, `translate`, `scan_code`, `clear_annotations`,
-`toggle_scope`, `toggle_toolbar_layout`.
-
-## Modifiers while drawing
-
-| Modifier | Effect |
+| Modifier | Behavior |
 | --- | --- |
-| `Shift` | Square or circle for rectangle and ellipse; 45 degree steps for lines, arrows and rotation |
-| `Ctrl` | Keep the aspect ratio while resizing an annotation |
-| `Ctrl` pressed twice | Reset canvas zoom and position |
+| `Shift` | Constrain rectangle to square; snap arrow & rotation to 45° |
+| `Ctrl` | Preserve aspect ratio while scaling annotations |
+| Double-click | Perform `[capture] double_click_action` inside selection (`copy` by default) |
 
-## Changing bindings
+## Rebinding Keys
 
-Open **Settings → Shortcuts**. Every action can be recorded, extended with an additional key,
-cleared or restored, and conflicts are reported.
-
-Bindings can also be edited in the `[keys]` table of the configuration file. A value is one key
-or a list of keys; an empty list removes the binding:
+- **Global shortcuts (Settings UI)**: Open Settings (tray right-click → **Settings**, toolbar **Settings** button, or `mini-shot --settings`). Under **General**, click a shortcut pill and press the desired key combination directly to record it via interactive key capture (`Escape` cancels recording, `Backspace`/`Delete` clears).
+- **Editor shortcuts (`config.toml`)**: Edit `[keys]` directly with a key string, array of key strings, or `[]` to unbind:
 
 ```toml
 [keys]
 copy = "Ctrl+C"
 redo = ["Ctrl+Shift+Z", "Ctrl+Y"]
-upload = "F8"
-toggle_ui = []
+clear_annotations = []
 ```
-
-Removing a tool from the toolbar does not disable its key.

@@ -1,10 +1,7 @@
 //! 【截图覆盖层】【表面创建】按输出身份创建截图角色及配置缓冲，独立于事件循环与结果交接
 
 use super::{CONFIGURE_TIMEOUT, WaylandOverlay, buffer_budget, fault_in};
-use crate::backend::wayland::utils::{
-    scroll_popup::ScrollPopup,
-    surface::{InputRegion, Role, SurfaceData},
-};
+use crate::backend::wayland::utils::surface::{InputRegion, Role, SurfaceData};
 use smithay_client_toolkit::shell::wlr_layer::{Anchor, KeyboardInteractivity};
 use std::time::Instant;
 
@@ -21,27 +18,14 @@ impl WaylandOverlay {
             return Err("compositor reported no outputs".into());
         }
         let hidpi = rt.state.viewporter.is_some();
-        let scrolling = self.scrolling;
-        let shell_layer = self.shell_policy.layer(scrolling.is_some());
-        let panel = self
-            .scroll_window
-            .as_ref()
-            .filter(|_| scrolling.is_some())
-            .map(|window| window.rect)
-            .or_else(|| {
-                (scrolling.is_some() && rt.state.viewporter.is_some())
-                    .then_some(self.scroll_panel_rect)
-                    .flatten()
-            });
+        let shell_layer = self.shell_policy.layer(false);
         let prefault = buffer_budget::size(
             targets
                 .iter()
-                .enumerate()
-                .filter(|(index, _)| scrolling.is_none_or(|selected| *index == selected))
                 .filter_map(|(_, &index)| rt.state.outputs.get(index)),
             hidpi,
-            scrolling.is_none() && !self.composited_background,
-            panel,
+            !self.composited_background,
+            None,
         );
         let outputs_snapshot: Vec<_> = targets
             .iter()
@@ -61,26 +45,14 @@ impl WaylandOverlay {
             .collect();
 
         // 1. 【截图覆盖层】【按需共享页】普通原生帧与独立冻结背景都从零页开始，避免尚未绘制的活动缓冲占有完整物理页
-        let prepare_pool = scrolling.is_some()
-            || (!self.composited_background && rt.state.subcompositor.is_none());
-        if (self.layer || scrolling.is_some()) && prepare_pool {
+        let prepare_pool = !self.composited_background && rt.state.subcompositor.is_none();
+        if self.layer && prepare_pool {
             fault_in(&mut rt.state.pool, &mut self.faulted, prefault);
         }
 
         // for each output
         for (i, (wl_output, (w, h), scale)) in outputs_snapshot.into_iter().enumerate() {
-            if self.scrolling.is_some_and(|selected| selected != i) {
-                continue;
-            }
-            let panel_rect = self
-                .scroll_window
-                .as_ref()
-                .filter(|_| self.scrolling.is_some())
-                .map(|panel| panel.rect);
-            let (w, h) = panel_rect.map_or((w as u32, h as u32), |rect| {
-                (rect.width().ceil() as u32, rect.height().ceil() as u32)
-            });
-            let (w, h) = rt.state.image_window.unwrap_or((w, h));
+            let (w, h) = rt.state.image_window.unwrap_or((w as u32, h as u32));
 
             let surface = rt.state.compositor_state.create_surface(&qh);
 
@@ -91,12 +63,7 @@ impl WaylandOverlay {
                 .as_ref()
                 .map(|viewporter| viewporter.get_viewport(&surface, &qh, ()));
 
-            let role = match rt
-                .state
-                .layer_shell
-                .as_ref()
-                .filter(|_| self.layer || self.scrolling.is_some())
-            {
+            let role = match rt.state.layer_shell.as_ref().filter(|_| self.layer) {
                 Some(shell) => {
                     // 1. 【截图输入法】【浮层保留】只调整层级，不将 KDE 截图转换为普通窗口
                     let layer = shell.create_layer_surface(
@@ -108,99 +75,11 @@ impl WaylandOverlay {
                     );
                     layer.set_anchor(Anchor::all());
                     layer.set_exclusive_zone(-1);
-                    layer.set_keyboard_interactivity(if self.scrolling.is_some() {
-                        KeyboardInteractivity::OnDemand
-                    } else {
-                        KeyboardInteractivity::Exclusive
-                    });
+                    layer.set_keyboard_interactivity(KeyboardInteractivity::Exclusive);
                     Role::Layer(layer)
                 }
                 None => {
-                    if panel_rect.is_some() {
-                        let parent = ScrollPopup::create_parent(
-                            &rt.state.compositor_state,
-                            &rt.state.xdg_shell,
-                            &qh,
-                        );
-                        let parent_surface =
-                            smithay_client_toolkit::shell::WaylandSurface::wl_surface(&parent)
-                                .clone();
-                        let parent_viewport = rt
-                            .state
-                            .viewporter
-                            .as_ref()
-                            .map(|manager| manager.get_viewport(&parent_surface, &qh, ()));
-                        parent_surface.commit();
-                        rt.state.surfaces.insert(
-                            i,
-                            SurfaceData {
-                                background: None,
-                                scroll_layer: None,
-                                surface: parent_surface,
-                                viewport: parent_viewport,
-                                role: Role::ScrollParent(parent),
-                                shm_buffer: None,
-                                spare_buffer: None,
-                                buffer_history: Default::default(),
-                                waiting_release: false,
-                                mapped: false,
-                                input: InputRegion::Nothing,
-                                canvas_rect: None,
-                                capture_logical_size: None,
-                                capture_buffer_size: None,
-                                fullscreen_output: None,
-                                bootstrap_size: None,
-                                bootstrap_buffer: None,
-                                scroll_frame: None,
-                                scroll_stamps: Default::default(),
-                                width: 1,
-                                height: 1,
-                                scale: 1.0,
-                                frame_sent: None,
-                            },
-                        );
-                        let deadline = Instant::now() + CONFIGURE_TIMEOUT;
-                        while rt
-                            .state
-                            .surfaces
-                            .get(&i)
-                            .is_some_and(|parent| parent.shm_buffer.is_none())
-                        {
-                            rt.event_queue.roundtrip(&mut rt.state)?;
-                            if let Some(error) = rt.state.configure_error.take() {
-                                return Err(error.into());
-                            }
-                            if Instant::now() >= deadline {
-                                return Err("compositor did not configure the scroll parent".into());
-                            }
-                        }
-                        // 1. 【滚动截图】【父窗口屏障】确认父缓冲映射已经到达合成器，再建立子角色
-                        rt.event_queue.roundtrip(&mut rt.state)?;
-                        let mut parent = rt
-                            .state
-                            .surfaces
-                            .remove(&i)
-                            .ok_or("the scroll parent is gone")?;
-                        let parent_size = (parent.width, parent.height);
-                        let parent_buffer = parent
-                            .shm_buffer
-                            .take()
-                            .ok_or("the scroll parent buffer is absent")?;
-                        let parent_viewport = parent.viewport.take();
-                        let Role::ScrollParent(parent_window) = parent.role else {
-                            return Err("invalid scroll parent role".into());
-                        };
-                        Role::ScrollPopup(Box::new(ScrollPopup::new(
-                            (w, h),
-                            surface.clone(),
-                            parent_window,
-                            parent_buffer,
-                            parent_size,
-                            parent_viewport,
-                            &rt.state.xdg_shell,
-                            &qh,
-                        )?))
-                    } else if rt.state.image_window.is_some() {
+                    if rt.state.image_window.is_some() {
                         super::image_window::create(&rt.state, &qh, surface.clone(), (w, h))
                     } else {
                         // ── creating a forced full screen window, with screenshot itself and etc ────────────────────
@@ -226,9 +105,7 @@ impl WaylandOverlay {
 
             surface.commit();
 
-            let scroll_layer =
-                (scrolling.is_some() && matches!(&role, Role::Layer(_))).then(Default::default);
-            let capture_surface = rt.state.image_window.is_none() && panel_rect.is_none();
+            let capture_surface = rt.state.image_window.is_none();
             let capture_logical_size = capture_surface.then_some((w.max(1), h.max(1)));
             let capture_buffer_size = (capture_surface && viewport.is_some())
                 .then(|| crate::types::px_size((w.max(1), h.max(1)), scale));
@@ -238,7 +115,6 @@ impl WaylandOverlay {
                 i,
                 SurfaceData {
                     background: None,
-                    scroll_layer,
                     surface,
                     viewport,
                     role,
@@ -248,7 +124,7 @@ impl WaylandOverlay {
                     waiting_release: false,
                     mapped: false,
                     input: InputRegion::Full,
-                    canvas_rect: panel_rect,
+                    canvas_rect: None,
                     capture_logical_size,
                     capture_buffer_size,
                     fullscreen_output,

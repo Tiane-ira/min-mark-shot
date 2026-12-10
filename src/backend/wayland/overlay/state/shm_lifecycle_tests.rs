@@ -76,7 +76,6 @@ fn create_scroll_parent(runtime: &mut OverlayRunTime) {
         0,
         SurfaceData {
             background: None,
-            scroll_layer: None,
             role: Role::ScrollParent(parent),
             surface,
             viewport: None,

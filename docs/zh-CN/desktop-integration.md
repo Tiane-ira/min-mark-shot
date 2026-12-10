@@ -1,122 +1,46 @@
-# 桌面集成
+# 桌面集成与托盘
 
 [English](../desktop-integration.md) | **简体中文**
 
-用按键启动截图有两种方式：在合成器中绑定 `mini-shot` 命令，或由 Mini Shot 自行注册全局快捷键。
-前者在平铺式合成器上最简单，后者不需要修改合成器配置。
+## 后台常驻模式（`--background`）
 
-## 在合成器中绑定按键
-
-**niri**（`~/.config/niri/config.kdl`）
-
-```kdl
-binds {
-    Print { spawn "mini-shot"; }
-    Shift+Print { spawn "mini-shot" "--scroll"; }
-}
-```
-
-**Sway**（`~/.config/sway/config`）
-
-```text
-bindsym Print exec mini-shot
-bindsym Shift+Print exec mini-shot --scroll
-```
-
-**Hyprland**（`~/.config/hypr/hyprland.conf`）
-
-```text
-bind = , Print, exec, mini-shot
-bind = SHIFT, Print, exec, mini-shot --scroll
-```
-
-在 GNOME 和 KDE 上，请在系统的键盘设置中添加自定义快捷键，命令填写 `mini-shot`。
-
-## 内置的全局快捷键与托盘图标
-
-Linux 上两项功能默认关闭；Windows 上默认开启托盘和 `PrintScreen` 快捷键，可以在设置窗口修改：
-
-- **设置 → 快捷键**用于启用全局截图快捷键。点击按键字段后按下组合键即可录入，默认值为 `PrintScreen`。
-- 编辑器里的**选择录屏区域**快捷键 `Ctrl+Shift+R` 同时作为全局入口：在其他应用中按下即可打开截图界面并直接进入录屏框选。可在**设置 → 快捷键**中修改或清空。
-- 编辑器里的**停止并保存录制**快捷键 `Ctrl+Shift+E` 也作为全局快捷键：录制期间在任何应用按下即可停止，无需打开截图界面。
-- **设置 → 外观与语言**用于启用托盘图标。托盘菜单提供截图、剪贴板贴图、屏幕录制、设置和退出。
-
-```toml
-[desktop]
-tray_enabled = true
-shortcuts_enabled = true
-screenshot_shortcut = "Ctrl+Shift+S"
-```
-
-| 平台 | 全局快捷键 | 托盘 |
-| --- | --- | --- |
-| Linux X11 | 直接注册，按键冲突时报告失败 | StatusNotifierItem |
-| Linux Wayland | XDG GlobalShortcuts 门户；桌面可能要求确认，并决定最终的组合键 | StatusNotifierItem |
-| Windows | 直接注册，按键冲突时报告失败 | 通知区域 |
-
-设置窗口会显示注册是否成功。补充说明：
-
-- 在 Wayland 上，全局快捷键需要桌面门户实现 GlobalShortcuts 接口。缺少该接口时注册失败，
-  可以改用合成器按键绑定。
-- GNOME 默认没有托盘区域，需要安装支持 StatusNotifierItem 的扩展，例如 AppIndicator 支持扩展。
-- 桌面已占用 `PrintScreen` 时，请选择其他未被占用的组合键。
-
-## 后台服务
-
-启用托盘或全局快捷键后，由一个轻量的后台服务持有注册。打开设置窗口或编辑器时服务自动启动，
-窗口关闭后继续运行。在托盘菜单中选择**退出**会停止服务，关闭两个开关也会停止服务。
-
-在**设置 → 外观与语言 → 开机启动**中启用开关，登录系统后会自动启动后台服务。
-该开关默认关闭，保存时立即更新当前用户的启动项；关闭后移除启动项。
-Windows 使用 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 中的 `MiniShot` 值；
-Linux 使用 `~/.config/autostart/mini-shot.desktop`，设置了 `XDG_CONFIG_HOME` 时使用对应目录。
-启动项保留当前配置文件路径；AppImage 使用原始镜像文件。Flatpak 版本暂不支持此开关。
-
-也可以在会话启动时手动运行服务：
+通过以下命令启动后台托盘服务与全局快捷键监听：
 
 ```sh
 mini-shot --background
 ```
 
-以 niri 为例：
+若已有后台实例在运行，单实例检测会避免重复创建多个托盘图标。
 
-```kdl
-spawn-at-startup "mini-shot" "--background"
-```
+### 托盘菜单功能
 
-若保存设置中两个开关都关闭，明确启动后台时会恢复托盘入口。
-Windows 无参数启动会进入后台，不打开截图窗口或控制台；使用 `--capture` 直接进入截图。
+右键点击系统托盘图标包含以下菜单项：
 
-Windows 后台会提前准备一次性截图进程，触发后才读取最新配置。取消或完成截图后会准备下一次，
-待命期间不捕获屏幕。
+- **截图**：启动交互式区域截图
+- **全屏截图**：直接截取全屏
+- **剪贴板贴图**：将剪贴板中的图片置顶贴图显示
+- **延时截图**：子菜单支持 `1秒`、`3秒`、`5秒`、`10秒`、`30秒`，倒计时期间提供**取消延时截图**
+- **设置**：打开图形化设置窗口
+- **退出**：结束后台常驻进程
 
-## 编辑器窗口类型
+左键点击托盘图标默认直接触发区域截图。
 
-在 Wayland 上，编辑器可以使用 layer-shell 覆盖层，也可以使用普通的全屏窗口：
+## 全局快捷键
 
-```toml
-[general]
-overlay = "auto"    # auto | window | layer
-```
+当 `[desktop]` 下开启 `shortcuts_enabled` 时：
 
-| 取值 | 行为 |
-| --- | --- |
-| `window` | 全屏窗口，可以移动到其他工作区或最小化 |
-| `layer` | 截图结束前始终绘制在所有内容上方 |
-| `auto` | 在 niri 和 COSMIC 上使用 `layer`，在其他桌面使用 `window` |
+- **Linux Wayland**：通过桌面的 GlobalShortcuts 门户注册快捷键。
+- **Linux X11 / Windows**：直接向系统注册原生全局热键。
 
-`mini-shot --xdg-window` 仅对本次运行强制使用普通窗口。
+在**设置 → 常规**中点击对应热键位置，即可通过按键捕捉直接录入新组合键。
 
-## 打开图片
+## 开机自启
 
-桌面入口文件把 Mini Shot 注册为 PNG、JPEG 和 WebP 文件的可选程序，因此在文件管理器中选择
-“使用 Mini Shot 打开”即可在编辑器中打开图片。在终端中同样可以：
+在**设置 → 常规**中启用开机自启（或设置 `[desktop] autostart = true`）：
 
-```sh
-mini-shot picture.png
-```
+- **Linux**：在 `$XDG_CONFIG_HOME/autostart/mini-shot.desktop` 生成 `mini-shot --background` 启动项。
+- **Windows**：为当前用户配置 `mini-shot.exe --background` 登录自启。
 
-## 通知
+## Wayland 覆盖层窗口类型
 
-截图保存成功或失败时，Mini Shot 会发送桌面通知。可以在设置窗口或 `[notifications]`
-中关闭通知，也可以用 `--nonotify` 仅对本次运行关闭。
+`[capture] wayland_layer_shell` 控制在支持的 Wayland 合成器上默认使用 `wlr-layer-shell`（默认 `true`），或通过 `--xdg-window` / `wayland_layer_shell = false` 退回到普通 `xdg-shell` 窗口。

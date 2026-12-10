@@ -1,133 +1,46 @@
-# Desktop integration
+# Desktop Integration & Tray
 
 **English** | [简体中文](zh-CN/desktop-integration.md)
 
-There are two ways to start a capture with a key: bind the `mini-shot` command in your compositor,
-or let Mini Shot register a global shortcut itself. The first is the simplest on tiling
-compositors; the second works without editing compositor configuration.
+## Background Daemon (`--background`)
 
-## Binding a key in the compositor
-
-**niri** (`~/.config/niri/config.kdl`)
-
-```kdl
-binds {
-    Print { spawn "mini-shot"; }
-    Shift+Print { spawn "mini-shot" "--scroll"; }
-}
-```
-
-**Sway** (`~/.config/sway/config`)
-
-```text
-bindsym Print exec mini-shot
-bindsym Shift+Print exec mini-shot --scroll
-```
-
-**Hyprland** (`~/.config/hypr/hyprland.conf`)
-
-```text
-bind = , Print, exec, mini-shot
-bind = SHIFT, Print, exec, mini-shot --scroll
-```
-
-On GNOME and KDE, add a custom shortcut in the system keyboard settings and enter `mini-shot` as
-the command.
-
-## Built-in global shortcut and tray icon
-
-Both are off by default on Linux. Windows enables the tray and PrintScreen shortcut by default. These can be changed in the settings window:
-
-- **Settings → Shortcuts** enables the global capture shortcut. Click the key field and press the
-  combination. The default is `PrintScreen`.
-- The editor's **Record video** shortcut `Ctrl+Shift+R` also works globally: press it in any app to
-  open capture directly in recording region selection. Rebind or clear it under **Settings →
-  Shortcuts**.
-- The editor's **Stop and save recording** shortcut `Ctrl+Shift+E` is global too: while recording,
-  press it in any app to stop without opening the capture interface.
-- **Settings → Appearance** enables the tray icon. Its menu offers capture, pin clipboard, screen
-  recording, settings and quit.
-
-```toml
-[desktop]
-tray_enabled = true
-shortcuts_enabled = true
-screenshot_shortcut = "Ctrl+Shift+S"
-```
-
-| Platform | Global shortcut | Tray |
-| --- | --- | --- |
-| Linux X11 | Registered directly; a conflict is reported as a failure | StatusNotifierItem |
-| Linux Wayland | XDG GlobalShortcuts portal; the desktop may ask for confirmation and decides the final combination | StatusNotifierItem |
-| Windows | Registered directly; a conflict is reported as a failure | Notification area |
-
-The settings window shows whether registration succeeded. Notes:
-
-- On Wayland, the shortcut requires a portal that implements GlobalShortcuts. Without one,
-  registration fails and a compositor binding is the alternative.
-- GNOME has no tray area by default. Install an extension that supports StatusNotifierItem, such
-  as AppIndicator support.
-- If the desktop already uses `PrintScreen`, pick a free combination.
-
-## Background service
-
-When the tray or the global shortcut is enabled, a small background service holds the
-registration. It starts automatically with the settings window or the editor, and keeps running
-after they close. Choosing **Quit** in the tray menu stops it; turning both switches off stops it
-as well.
-
-Enable **Settings → Appearance → Launch at login** to start the background service after signing
-in. This switch is off by default and updates the current user's startup entry immediately.
-Windows uses a `MiniShot` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`;
-Linux uses `~/.config/autostart/mini-shot.desktop` (or `XDG_CONFIG_HOME`).
-The entry preserves the current configuration path; AppImage uses its original image file.
-Disabling the switch removes the entry. Flatpak does not support this switch yet.
-
-You can also start the service from your session configuration:
+Run `mini-shot --background` to keep Mini Shot active with a system tray icon and global hotkeys:
 
 ```sh
 mini-shot --background
 ```
 
-For example, in niri:
+If another background instance is already running, desktop single-instance checks reuse it rather than starting duplicate tray icons.
 
-```kdl
-spawn-at-startup "mini-shot" "--background"
-```
+### Tray Menu Actions
 
-Explicit background startup restores the tray if both saved switches are disabled.
+Right-clicking the tray icon opens:
 
-## Editor window type
+- **Capture**: Start interactive region capture
+- **Fullscreen Capture**: Capture fullscreen directly
+- **Pin Clipboard**: Float clipboard image as a pinned window
+- **Delayed Capture**: Countdown submenu with `1s`, `3s`, `5s`, `10s`, `30s`, plus **Cancel Delayed Capture** while a timer is active
+- **Settings**: Open the Settings window
+- **Quit**: Exit the background process
 
-On Wayland the editor can be a layer-shell overlay or a normal fullscreen window:
+Left-clicking the tray icon triggers interactive capture.
 
-```toml
-[general]
-overlay = "auto"    # auto | window | layer
-```
+## Global Shortcuts
 
-| Value | Behaviour |
-| --- | --- |
-| `window` | A fullscreen window that can be moved to another workspace or minimized |
-| `layer` | Drawn above everything until the capture ends |
-| `auto` | `layer` on niri and COSMIC, `window` elsewhere |
+Global shortcuts work when `tray_enabled` / `shortcuts_enabled` are active under `[desktop]`:
 
-`mini-shot --xdg-window` forces a normal window for one run.
+- **Linux Wayland**: Uses the XDG Desktop GlobalShortcuts portal when supported by the compositor.
+- **Linux X11 / Windows**: Registers native global hotkeys directly.
 
-## Opening images
+Change bindings in **Settings → General** by clicking a shortcut box and pressing your desired key combination directly.
 
-The desktop entry registers Mini Shot for PNG, JPEG and WebP files, so "Open with Mini Shot" in a
-file manager opens the image in the editor. The same works from a terminal:
+## Autostart
 
-```sh
-mini-shot picture.png
-```
+Enable **Autostart** in **Settings → General** (or `[desktop] autostart = true`):
 
-## Notifications
+- **Linux**: Writes `$XDG_CONFIG_HOME/autostart/mini-shot.desktop` launching `mini-shot --background`.
+- **Windows**: Configures per-user startup registration for `mini-shot.exe --background`.
 
-Mini Shot sends a desktop notification when a capture is saved or fails. Disable them in the
-settings window, in `[notifications]`, or for one run with `--nonotify`.
+## Wayland Overlay Window Type
 
-On Windows, launching the executable without arguments starts the background service without a console or capture window.
-Use `--capture` for immediate capture. Explicit background startup restores the tray if both saved switches are disabled.
-A one-shot standby process prepares fonts, reads current settings only after activation, and is replaced after capture.
+Under `[capture]`, `wayland_layer_shell` controls whether the capture overlay uses `wlr-layer-shell` (`true`, default on wlroots/niri/KDE when available) or falls back to a standard `xdg-shell` window (`false`, or `--xdg-window`).

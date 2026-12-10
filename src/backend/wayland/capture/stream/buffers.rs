@@ -17,7 +17,8 @@ pub(super) fn shared(width: u32, height: u32) -> Result<Vec<u8>, String> {
         .ok_or("PipeWire frame size overflow")?;
     if width == 0
         || height == 0
-        || u64::from(width) * u64::from(height) > shot_image::MAX_PIXELS as u64
+        || u64::from(width) * u64::from(height)
+            > crate::features::filter::shot_image_ops::MAX_PIXELS as u64
     {
         return Err("PipeWire frame dimensions are empty or exceed the pixel limit".into());
     }

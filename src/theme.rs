@@ -4,11 +4,8 @@ pub mod context_menu;
 mod mode;
 mod roles;
 mod system;
-mod system_watch;
 #[cfg(target_os = "windows")]
 pub(crate) use system::refresh as refresh_system;
-#[cfg(target_os = "linux")]
-pub(crate) use system_watch::{SystemWatch, watch as watch_system};
 pub mod toolbar;
 pub mod window;
 pub use mode::Mode;

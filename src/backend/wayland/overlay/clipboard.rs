@@ -39,7 +39,9 @@ impl WaylandOverlay {
             return Ok(());
         }
         // 1. 【Wayland剪贴板】【捕获后授权】截图已经完成，短期表面只用于合法焦点，不进入截图内容
-        self.configure_image_window((1, 1), (1, 1));
+        self.layer = false;
+        self.runtime.state.image_window = Some((1, 1));
+        self.runtime.state.image_minimum = (1, 1);
         self.present(&[0])?;
         let surface = self
             .runtime

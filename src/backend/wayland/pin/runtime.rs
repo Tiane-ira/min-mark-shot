@@ -159,6 +159,39 @@ impl Pin {
     }
 }
 
+/// 【贴图】【壳角色构造】按置顶配置和协议能力创建 layer-shell 置顶表面或普通无边框窗口
+fn create_shell(
+    compositor: &CompositorState,
+    xdg: &XdgShell,
+    layers: Option<&LayerShell>,
+    always_on_top: bool,
+    output: Option<&wl_output::WlOutput>,
+    size: (u32, u32),
+    margin: (i32, i32),
+    qh: &QueueHandle<Pin>,
+) -> Shell {
+    if always_on_top && let Some(layers) = layers {
+        let surface = compositor.create_surface(qh);
+        let layer =
+            layers.create_layer_surface(qh, surface, Layer::Top, Some("mini-shot-pin"), output);
+        layer.set_anchor(Anchor::TOP | Anchor::LEFT);
+        layer.set_keyboard_interactivity(KeyboardInteractivity::OnDemand);
+        layer.set_exclusive_zone(-1);
+        layer.set_size(size.0.max(1), size.1.max(1));
+        layer.set_margin(margin.1, 0, 0, margin.0);
+        Shell::Layer(layer)
+    } else {
+        let surface = compositor.create_surface(qh);
+        let window = xdg.create_window(surface, WindowDecorations::None, qh);
+        window.set_title("Mini Shot Pin");
+        window.set_app_id(crate::backend::wayland::app_identity::current(
+            "mini-shot-pin",
+        ));
+        window.set_min_size(Some((1, 1)));
+        Shell::Window(window)
+    }
+}
+
 /// 【贴图】【显示入口】读取 bytes 的原图并按 density 显示；空闲阻塞，关闭后释放缓冲和连接
 pub fn run(bytes: &[u8], density: f32) -> AppResult {
     run_at(bytes, density, None, None)

@@ -17,7 +17,6 @@ impl WaylandOverlay {
             surface.surface.attach(None, 0, 0);
             surface.surface.commit();
             surface.background = None;
-            surface.scroll_layer = None;
             if let Some(viewport) = surface.viewport.take() {
                 viewport.destroy();
             }

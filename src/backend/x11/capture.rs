@@ -2,7 +2,7 @@
 
 use super::{connection::Display, pixels::Format};
 use crate::{
-    backend::{CaptureMethod, capture_session},
+    backend::CaptureMethod,
     types::{Capture, CaptureResult, MonitorFrame, Output, StreamInfo},
 };
 use async_trait::async_trait;
@@ -107,14 +107,6 @@ impl CaptureMethod for Method {
             });
         }
         Ok(CaptureResult { frames })
-    }
-
-    /// 【X11截图】【持续会话】按outputs固定捕获目标，返回复用连接的会话，不申请门户权限
-    async fn open_session(
-        &self,
-        outputs: &[Output],
-    ) -> capture_session::Result<Box<dyn capture_session::CaptureSession>> {
-        Ok(capture_session::repeated(Box::new(self.clone()), outputs))
     }
 
     /// 【X11截图】【活动窗口】无参数，读取前台客户区的可见像素，返回截图或窗口不可用错误

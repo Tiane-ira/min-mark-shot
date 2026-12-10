@@ -1,193 +1,66 @@
-# Development
+# Development Guide
 
 **English** | [简体中文](zh-CN/development.md)
 
-## Repository layout
+## Repository Structure
 
 ```text
 src/
-  main.rs, cli/        Entry point, argument parsing, command dispatch
-  app/                 Capture session: input dispatch, frame pacing, export flow
-  backend/             Platform backends
-    wayland/           Capture protocols, overlay, windows, pins, clipboard, text input
-    x11/               X11 capture, windows, clipboard, XIM
-    windows/           Win32 capture, windows, clipboard
-    window_detection/  Window geometry sources: niri, Sway, KDE, X11, Windows
-  editor/              Editing state, undo history, damage tracking, caches
-  renderer/            Annotation, text and pixel compositing; output images
-  tools/               Input behaviour of each annotation tool
-  features/            Feature modules: recording, OCR result window, history, pins,
-                       preferences, code scanning, desktop integration, and each annotation type
-  ui/                  Toolbar, property panels, popovers, text editor, file picker
-  ocr/                 Models, downloads, inference, daemon
-  translation/         Translation providers and tasks
-  config/              Configuration types, settings registry, persistence, legacy formats
-  upload/              HTTP and command upload
-crates/
-  shot-image/          Image buffers, blur, pixelation, colour filters, export frame
-  shot-stitch/         Scrolling screenshot stitching
-  shot-media/          Recording and export through a private C library (native/*.c)
-assets/                Fonts, icons, application icon
-packaging/, debian/    Package definitions
-scripts/               Packaging, media library build, verification tools
-tests/                 Integration tests and fixtures
-docs/                  Published documentation
+  main.rs, lib.rs, cli/  Binary entry point, CLI parsing, command dispatch
+  app/                   Capture session loop, frame pacing, toolbar & panels
+  backend/               Platform backends:
+    wayland/             Wayland capture, overlay, window, pin, clipboard, text input
+    x11/                 X11 capture, overlay, window, clipboard, XIM
+    windows/             Win32 capture, overlay, window, pin, clipboard, IME
+  config/                TOML config schema, default template, persistence
+  editor/                Annotation state, undo/redo history, dirty rects, caches
+  features/              Annotations (arrow, filter, line, shape, text),
+                         desktop (tray, hotkeys), autostart, pinned_image,
+                         save_as, selection_size, settings, single_instance
+  fonts/                 Fontconfig integration & text font discovery
+  image_source/          Monitor framing and image helpers
+  keys/                  Shortcut parsing and key matching
+  renderer/              Software pixel rendering and export compositing
+  tools/                 Interactive tool state machines
+  types/                 Shared geometry, monitor frame, and annotation primitives
+  ui/                    Toolbar, color/font popovers, toasts, context menu, icons
+assets/                  Bundled fonts (Inter, MiniShotNumerals), SVG icons, app icon
+packaging/desktop/       Linux .desktop entry
+tests/                   Integration tests and image/selection fixtures
+docs/, doc/              User and developer documentation
+.github/workflows/       CI release workflow (Windows x86_64 .zip, Linux amd64/arm64 .deb)
 ```
 
-`.docs/` holds working notes produced during development. It is ignored by git and is not part of
-the published documentation.
+## Architecture Overview
 
-## Architecture in brief
+- **Pure software rendering**: UI and annotations render with `tiny-skia` and `cosmic-text` into pixel buffers without GPU UI toolkits. Frozen backgrounds and active annotations layer separately so only dirty regions redraw during selection or editing.
+- **Backend abstraction**: `src/backend.rs` and `src/backend/window.rs` define common capture, overlay, clipboard, and window traits implemented per platform.
+- **Single binary**: Interactive capture, pinned image windows, background tray daemon, clipboard server daemon (Wayland), and the Settings UI all launch from the single `mini-shot` binary via internal arguments.
+- **Event-driven loop**: Loops wait on OS/display events when idle rather than busy-polling.
 
-- **Software rendering.** The interface is drawn with tiny-skia and cosmic-text into shared
-  memory buffers. There is no GPU interface runtime and no widget toolkit. The frozen screenshot
-  and the dynamic annotations are separate layers, and only damaged regions are redrawn.
-- **Backends behind traits.** `src/backend.rs` defines capture, overlay, window and clipboard
-  contracts. Feature code does not talk to a Wayland or X11 connection directly, and a backend
-  reports a missing capability as an error instead of emulating it.
-- **One executable, several processes.** Pinned images, the clipboard provider, the OCR daemon,
-  the OCR result window, the history window, the settings window and the recording controller are
-  separate processes of the same binary, started with internal arguments. Closing the editor
-  therefore releases its buffers and any OCR model.
-- **Idle means blocked.** Event loops block when there is no input or pending work. Timers exist
-  only while something is animating or counting down.
-- **Resources on demand.** A plain screenshot initializes the backend, the image buffers and the
-  interface font. OCR, upload and translation are created the first time they are used.
-- **Bounded memory.** Caches have explicit limits, for example 4 MiB per redaction region and
-  16 MiB in total. Long screenshots are grown in fixed row blocks and encoded line by line.
+## Build & Verification
 
-## Building
-
-See [Installation](installation.md) for dependencies and build commands. A debug build with
-`cargo build` is enough for most work; dependencies are optimized in the `dev` profile.
-
-## Checks
-
-A change is expected to pass the same checks as the `Native Rust Build` workflow:
-
-Linux workspace tests need `dbus-daemon`: KDE regression tests start a private bus without using
-the desktop session. Install it in minimal build containers; Debian declares it in `Build-Depends`.
-Before running the full test suite locally, pin the reference fonts and isolate XDG directories so
-system font differences and user configuration do not affect test outputs:
-
-```sh
-python3 scripts/ci-reference-fonts.py
-mkdir -p target/ci-private/config target/ci-private/data target/ci-private/state
-env -u MINI_SHOT_LANG \
-  FONTCONFIG_FILE="$PWD/target/ci-private/fonts/fonts.conf" \
-  XDG_CONFIG_HOME="$PWD/target/ci-private/config" \
-  XDG_DATA_HOME="$PWD/target/ci-private/data" \
-  XDG_STATE_HOME="$PWD/target/ci-private/state" \
-  LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 \
-  cargo test --workspace --locked
-```
+Check the crate and run tests locally:
 
 ```sh
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
+cargo check --all-targets
+cargo clippy --all-targets --locked -- -D warnings
+cargo test --locked
 ```
 
-Additional checks, depending on what was touched:
-
-| Area | Command |
-| --- | --- |
-| OCR with WebGPU (x86_64) | `cargo clippy --workspace --all-targets --no-default-features --features ocr-gpu --locked -- -D warnings` |
-| Windows | `cargo clippy --workspace --all-targets --target x86_64-pc-windows-msvc --locked -- -D warnings` |
-| Python verification tools | `uv run --with pillow --with numpy python -m unittest discover -s scripts -p 'test_*.py'` |
-| Packaging scripts | `uv run --with pyyaml python -m unittest discover -s tests/packaging -v` |
-| Workflows | `bash scripts/packaging/check_workflows.sh` |
-| Media library | `MINI_SHOT_MEDIA_LIBRARY="$PWD/target/media-linux/libminishot-media.so" cargo test -p shot-media --locked -- --ignored` |
-
-Some tests are marked `#[ignore]` because they need external resources such as OCR models, a
-network service or the media library.
-
-### Interface tests
-
-The `scripts/wayland-*.py` and `scripts/x11-*.py` tools drive the real application inside a
-private, invisible session, so they do not touch your desktop. `scripts/wayland_test_runtime.py`
-starts a nested niri inside Xvfb and runs one tool in it:
+Build the release binary:
 
 ```sh
 cargo build --release --locked
-uv run --no-project --python /usr/bin/python3 python scripts/wayland_test_runtime.py -- \
-  uv run --no-project --python /usr/bin/python3 python scripts/wayland-arrow.py
 ```
 
-They need niri, Xvfb, niri-use, xdotool, wtype, grim and Pillow. These are test dependencies only.
+On Debian / Ubuntu systems, ensure the system libraries listed in [README.md](../README.md#build-from-source) are installed before building.
 
-### FOLL_PIN capture regression
+## Release Workflow
 
-On the affected KDE Wayland system, run the following separately for cancellation, copying and
-pinning. Complete each capture normally; the script does not inject desktop input or kill windows:
+Tagging a release (e.g. `v0.1.0`) triggers [`.github/workflows/release.yml`](../.github/workflows/release.yml), which builds:
 
-```sh
-python3 scripts/check_foll_pin.py --iterations 3 --output target/foll-pin-kde-cancel.json -- mini-shot --capture
-```
-
-The JSON records acquired/released counters before and after each capture, a bounded wait for
-release, the kernel and desktop environment. Add `--wait-for-pin-close` when testing pinning and
-close those windows before confirming the measurement. These counters cover the whole system, so other applications can affect the result.
-A stable result under private niri does not establish that the affected KWin/AMD combination is fixed.
-
-## Conventions
-
-- Keep a source file under 750 lines and give it one responsibility. Split by responsibility
-  before a file grows past that.
-- Doc comments on functions state the purpose, the parameters and the return value. Comments and
-  log messages of a larger flow share a `【module】【action】` prefix so they can be searched.
-- Log with `info` or `error` only.
-- A capability that a platform does not offer returns an error that names the reason. Do not add
-  an empty implementation that pretends to work.
-- Commit messages follow Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `ci:`.
-
-## Packaging
-
-`scripts/packaging/build_linux.sh` builds the executable and the media library, checks the dynamic
-linkage and collects the dependency licenses. `scripts/packaging/install_linux.py` then creates the
-install tree:
-
-```sh
-bash scripts/packaging/build_linux.sh
-python3 scripts/packaging/install_linux.py \
-  --destination "$PWD/target/stage" --source-sha "$(git rev-parse HEAD)"
-```
-
-The per-format scripts `package_deb.py`, `package_rpm.py`, `package_pacman.py`,
-`package_appimage.py`, `package_flatpak.py` and `package_portable.py` turn that tree into a
-package. `native-release.yml` handles `v*` tags, including the official `v0.2.3` release, and
-accepts legacy `native-v*` tags for preview retries. It calls the existing `release-*.yml`
-workflows and waits for all verification and package jobs before publishing. `windows-build.yml`
-produces the Windows archive and Setup installer. The installer is compiled with Inno Setup,
-then checked with silent installation, installed-file hashes, startup and uninstall verification.
-Per-format manual runs produce Actions artifacts rather than a
-partial GitHub Release. For stable `v*` tags, `native-release.yml` and `native-release-publish.yml`
-automatically publish validated `mini-shot` and `mini-shot-bin` metadata to AUR after the GitHub
-Release is public, while standalone manual runs of `aur-publish.yml` or `release-aur-bin.yml` still
-require an explicit upload flag.
-
-Add the update description at `release/notes/<version>.md` before creating a tag. The publisher
-creates a draft, verifies every uploaded package, and then exposes the release with a collapsed
-download list and SHA-256 values. Checksum sidecars and JSON manifests stay in Actions artifacts.
-Published filenames normalize `~` and `+` to `.`, without changing the package contents.
-
-If only publication fails, reuse the verified build without rebuilding or moving its tag:
-
-```sh
-gh workflow run native-release-publish.yml --ref main \
-  -f tag=native-v0.2.0-preview.7 -f run_id=43512259674
-```
-
-The retry workflow checks the source repository, exact tag commit, original release workflow
-and every required build group before downloading its artifacts. It resumes the existing draft
-and rejects assets with different contents. Prereleases do not update stable AUR or PPA channels.
-
-Distribution builds run offline: `prepare_source.py` vendors the Rust crates and the media library
-sources into the source archive, and `build_linux.sh --offline` uses only those.
-
-## Documentation
-
-- Published documentation lives in `docs/`, with the Chinese version of every page under
-  `docs/zh-CN/`. Update both when behaviour changes.
-- `README.md` is English and links to `README.zh-CN.md`.
-- State only what the code does. If something is unverified on a platform, say so.
+- Windows `x86_64` portable archive (`mini-shot-windows-x86_64.zip`)
+- Linux Debian `amd64` `.deb` package
+- Linux Debian `arm64` `.deb` package

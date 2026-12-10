@@ -20,7 +20,7 @@ impl ScreenOverlay for Overlay {
         &mut self,
         _captures: &mut [crate::types::Capture],
     ) -> crate::AppResult<bool> {
-        Ok(self.image_size.is_none())
+        Ok(true)
     }
 
     /// 【X11截图场景】【直接交付】按 monitor_idx/frame 组合到曝光帧并局部上传，首次呈现设置焦点，返回协议结果
@@ -74,67 +74,6 @@ impl ScreenOverlay for Overlay {
     fn cancel_primary_text(&mut self, id: u64) {
         self.pending.retain(|event| !matches!(event, OverlayEvent::PrimaryText { id: current, .. } if *current == id));
     }
-    /// 【X11滚动截图】【开始会话】按monitor_idx切换局部控制窗口，返回协议结果
-    fn begin_scroll(&mut self, monitor_idx: usize) -> crate::AppResult {
-        self.start_scroll(monitor_idx)
-    }
-    /// 【X11滚动截图】【面板配置】按rect和paused更新布局并在暂停时恢复控件，返回成功
-    fn configure_scroll_panel(&mut self, rect: tiny_skia::Rect, paused: bool) -> crate::AppResult {
-        self.panel_rect = Some(rect);
-        if paused {
-            self.panel_hidden = false;
-        }
-        Ok(())
-    }
-    /// 【X11滚动截图】【面板角色】无参数，返回是否已启用局部控制窗口
-    fn is_scroll_window(&self) -> bool {
-        self.scrolling.is_some()
-    }
-    /// 【X11滚动截图】【可见状态】无参数，返回是否因捕获重叠隐藏面板
-    fn scroll_controls_hidden(&self) -> bool {
-        self.panel_hidden
-    }
-    /// 【X11滚动截图】【帧隔离】按frame与region检查控制窗口重叠，返回可接受状态
-    fn allow_scroll_frame(
-        &mut self,
-        _frame: &crate::types::MonitorFrame,
-        region: tiny_skia::Rect,
-    ) -> crate::AppResult<bool> {
-        self.allow_scroll(region)
-    }
-    /// 【X11滚动截图】【局部交付】按monitor_idx与frame提交局部面板，返回协议结果
-    fn stage_scroll_panel(
-        &mut self,
-        monitor_idx: usize,
-        frame: &crate::types::scroll_panel::ScrollPanelFrame<'_>,
-    ) -> crate::AppResult {
-        self.scroll_frame(monitor_idx, frame)
-    }
-    /// 【X11覆盖层】【图片窗口】按size选择普通窗口角色，返回支持状态
-    fn configure_image_window(&mut self, size: (u32, u32), minimum: (u32, u32)) -> bool {
-        self.image_size = Some(size);
-        self.image_minimum = minimum;
-        true
-    }
-    /// 【X11图片窗口】【系统操作】按 action 执行窗口管理器请求，serial 在 X11 不使用，返回协议结果
-    fn image_window_action(
-        &mut self,
-        action: crate::types::image_window::Action,
-        _serial: Option<u32>,
-    ) -> crate::AppResult {
-        self.image_action(action)
-    }
-    /// 【X11覆盖层】【窗口尺寸】无参数，返回当前图片窗口尺寸
-    fn image_window_size(&self) -> Option<(u32, u32)> {
-        self.image_size
-    }
-    /// 【X11图片编辑】【原生网格】无参数，返回当前客户区物理尺寸，非图片窗口返回空值
-    fn image_window_pixel_size(&self) -> Option<(u32, u32)> {
-        self.image_size?;
-        self.surfaces
-            .first()
-            .map(|(_, surface)| (surface.size.0.into(), surface.size.1.into()))
-    }
     /// 【X11覆盖层】【背景模式】按enabled接收模式请求；X11始终需要调用方完整合成，返回真实启用状态
     fn set_composited_background(&mut self, _enabled: bool) -> bool {
         true
@@ -163,22 +102,11 @@ impl ScreenOverlay for Overlay {
                 .find(|mode| mode.current)
                 .ok_or("X11 output mode missing")?
                 .dimensions;
-            let size = self
-                .image_size
-                .map(|size| crate::types::px_size(size, self.display.ui_scale))
-                .unwrap_or((dimensions.0 as u32, dimensions.1 as u32));
+            let size = (dimensions.0 as u32, dimensions.1 as u32);
             self.surfaces.push((
                 target,
-                Surface::new(
-                    self.display.clone(),
-                    output.info.location,
-                    size,
-                    self.image_size.is_none(),
-                )?,
+                Surface::new(self.display.clone(), output.info.location, size, true)?,
             ));
-            if self.image_size.is_some() {
-                self.prepare_image_window()?;
-            }
         }
         Ok(())
     }
@@ -291,11 +219,6 @@ impl ScreenOverlay for Overlay {
         let Some((_, surface)) = self.surfaces.get(monitor_idx) else {
             return;
         };
-        let rect = if self.scrolling == Some(monitor_idx) {
-            rect.map(|(_, _, width, height)| (0, 0, width, height))
-        } else {
-            rect
-        };
         let rectangles = rect
             .into_iter()
             .filter_map(|(left, top, width, height)| {
@@ -343,10 +266,6 @@ impl ScreenOverlay for Overlay {
                 .check()?;
             surface.mapped = false;
         }
-        for edge in &mut self.scroll_edges {
-            self.display.connection.unmap_window(edge.window)?.check()?;
-            edge.mapped = false;
-        }
         self.suspended = true;
         self.display.connection.flush()?;
         Ok(())
@@ -360,11 +279,6 @@ impl ScreenOverlay for Overlay {
                 .check()?;
             surface.mapped = true;
             surface.repaint()?;
-        }
-        for edge in &mut self.scroll_edges {
-            self.display.connection.map_window(edge.window)?.check()?;
-            edge.mapped = true;
-            edge.repaint()?;
         }
         self.suspended = false;
         Ok(())

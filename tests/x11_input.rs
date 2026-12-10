@@ -224,10 +224,10 @@ fn xim_preedit_commit_and_fallback_follow_the_current_text_target() {
     let server = RunningServer::start();
     let display = x11::connection::Display::connect().unwrap();
     let mut overlay = x11::overlay::Overlay::new(display.clone()).unwrap();
-    overlay.configure_image_window((400, 300), (320, 240));
     overlay.present(&[0]).unwrap();
+    let size = overlay.discovered_outputs()[0].info.logical_size.unwrap();
     overlay
-        .stage_frame(0, &vec![255; 400 * 300 * 4], None)
+        .stage_frame(0, &vec![255; size.0 as usize * size.1 as usize * 4], None)
         .unwrap();
     let OverlayEvent::TextInputFocus(focus) = until(&mut overlay, |event| {
         matches!(event, OverlayEvent::TextInputFocus(_))

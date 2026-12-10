@@ -241,15 +241,7 @@ impl PopupHandler for OverlayState {
             }
             surface.width = size.0;
             surface.height = size.1;
-            if surface.scroll_frame.is_some() {
-                if let Err(error) = self.paint_scroll_frame(index, qh) {
-                    log::error!("【滚动截图】【尺寸提交】{error}");
-                    self.events.push_back(OverlayEvent::EscapePressed);
-                }
-            } else {
-                self.configure_surface(popup.wl_surface(), Some(size));
-            }
-            self.events.push_back(OverlayEvent::ScrollPanelConfigured { monitor_idx: index });
+            self.configure_surface(popup.wl_surface(), Some(size));
             return;
         }
         let Some(current) = self

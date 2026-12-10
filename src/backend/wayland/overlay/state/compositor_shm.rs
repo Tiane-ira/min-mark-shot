@@ -125,11 +125,10 @@ impl OverlayState {
         }
         // creating buffers and attaching
         let pool = &mut self.pool;
-        let transparent_parent = sd.scroll_layer.is_some()
-            || matches!(
-                &sd.role,
-                crate::backend::wayland::utils::surface::Role::ScrollParent(_)
-            );
+        let transparent_parent = matches!(
+            &sd.role,
+            crate::backend::wayland::utils::surface::Role::ScrollParent(_)
+        );
         let (bw, bh) = if transparent_parent && sd.viewport.is_some() {
             (1, 1)
         } else if let Some(capture_px) = sd.capture_buffer_size {
