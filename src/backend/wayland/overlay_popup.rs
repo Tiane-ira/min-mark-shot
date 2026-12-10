@@ -230,7 +230,7 @@ impl PopupHandler for OverlayState {
         popup: &Popup,
         configure: PopupConfigure,
     ) {
-        if let Some((&index, surface)) = self.surfaces.iter_mut().find(|(_, surface)| {
+        if let Some((_, surface)) = self.surfaces.iter_mut().find(|(_, surface)| {
             matches!(&surface.role, Role::ScrollPopup(current) if &current.popup == popup)
         }) {
             let size = (configure.width.max(1) as u32, configure.height.max(1) as u32);

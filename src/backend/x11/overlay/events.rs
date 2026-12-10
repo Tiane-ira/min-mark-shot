@@ -112,15 +112,14 @@ impl Overlay {
         else {
             return Ok(None);
         };
-        let offset = self.input_offset(index);
         let scale = f64::from(self.display.ui_scale);
         let result = match event {
             Event::MotionNotify(event) => {
                 self.cursor_output = Some(index);
                 Some(OverlayEvent::PointerMove {
                     monitor_idx: index,
-                    x: f64::from(event.event_x) / scale + offset.0,
-                    y: f64::from(event.event_y) / scale + offset.1,
+                    x: f64::from(event.event_x) / scale,
+                    y: f64::from(event.event_y) / scale,
                     history: Vec::new(),
                 })
             }
@@ -128,8 +127,8 @@ impl Overlay {
                 self.cursor_output = Some(index);
                 Some(OverlayEvent::PointerMove {
                     monitor_idx: index,
-                    x: f64::from(event.event_x) / scale + offset.0,
-                    y: f64::from(event.event_y) / scale + offset.1,
+                    x: f64::from(event.event_x) / scale,
+                    y: f64::from(event.event_y) / scale,
                     history: Vec::new(),
                 })
             }
@@ -138,8 +137,8 @@ impl Overlay {
                     event.response_type & 0x7f == x11rb::protocol::xproto::BUTTON_PRESS_EVENT;
                 self.pending.push_back(OverlayEvent::PointerMove {
                     monitor_idx: index,
-                    x: f64::from(event.event_x) / scale + offset.0,
-                    y: f64::from(event.event_y) / scale + offset.1,
+                    x: f64::from(event.event_x) / scale,
+                    y: f64::from(event.event_y) / scale,
                     history: Vec::new(),
                 });
                 if let Some(button) = input::button(event.detail) {

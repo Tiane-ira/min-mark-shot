@@ -22,7 +22,7 @@ impl WaylandOverlay {
         let prefault = buffer_budget::size(
             targets
                 .iter()
-                .filter_map(|(_, &index)| rt.state.outputs.get(index)),
+                .filter_map(|&index| rt.state.outputs.get(index)),
             hidpi,
             !self.composited_background,
             None,

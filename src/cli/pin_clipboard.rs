@@ -24,7 +24,7 @@ fn read_clipboard_image() -> crate::AppResult<Vec<u8>> {
     }
 
     for mime in ["image/png", "image/jpeg", "image/webp", "image/bmp"] {
-        if let Ok((mut pipe, _)) =
+        if let Ok((pipe, _)) =
             get_contents(ClipboardType::Regular, Seat::Unspecified, MimeType::Specific(mime))
         {
             let mut bytes = Vec::new();

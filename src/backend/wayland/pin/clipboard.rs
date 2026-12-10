@@ -21,22 +21,12 @@ pub(super) fn retain(
         pin.shell.surface().commit();
         pin.buffers.clear();
         pin.pool = SlotPool::new(4096, &pin.shm)?;
-        pin.text.clear();
-        pin.translation.clear();
-        pin.generation = pin.generation.wrapping_add(1);
-        pin.copy_after_ocr = false;
+        pin.image_source = None;
+        pin.image_surface = None;
+        pin.image_generation = pin.image_generation.wrapping_add(1);
         pin.font_system = cosmic_text::FontSystem::new_with_fonts([]);
         pin.swash = cosmic_text::SwashCache::new();
         pin.icons.clear();
-        if let Some(cancel) = pin.ocr_cancel.take() {
-            cancel.store(true, std::sync::atomic::Ordering::Relaxed);
-        }
-        if let Some(mut task) = pin.translation_task.take() {
-            task.shutdown();
-        }
-        for mut task in pin.translation_retired.drain(..) {
-            task.shutdown();
-        }
         let blank = tiny_skia::Pixmap::new(1, 1).ok_or("cannot release pin image")?;
         pin.image = PinnedImage::decode(&crate::utils::encode_png_with_alpha(blank), 1.0)?;
         connection.flush()?;

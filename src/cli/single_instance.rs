@@ -15,7 +15,7 @@ pub(super) async fn run(
     connection: crate::backend::session::Session,
     launch: Launch,
 ) -> crate::AppResult {
-    if launch.image.is_some() || launch.mode != Mode::Editor || !launch.display_names.is_empty() {
+    if launch.mode != Mode::Editor || !launch.display_names.is_empty() {
         return crate::app::run(connection, launch).await;
     }
     let now = Instant::now();
