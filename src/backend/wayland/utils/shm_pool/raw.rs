@@ -150,7 +150,7 @@ pub(super) fn protocol_pool_size(size: usize) -> io::Result<i32> {
 pub(super) fn create_unsealed_shm_fd() -> io::Result<OwnedFd> {
     loop {
         // 1. 仅传入 MFD_CLOEXEC，显式省略 MFD_ALLOW_SEALING 与 F_SEAL_SHRINK，使合成器使用标准 mmap 共享映射
-        match memfd_create(c"mark-shot-shm", MFdFlags::MFD_CLOEXEC) {
+        match memfd_create(c"mini-shot-shm", MFdFlags::MFD_CLOEXEC) {
             Ok(fd) => return Ok(fd),
             Err(Errno::EINTR) => continue,
             // 2. 极少数不支持 memfd_create 的环境回退到 /dev/shm 未链接匿名临时文件

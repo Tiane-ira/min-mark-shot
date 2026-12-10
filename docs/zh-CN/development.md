@@ -66,7 +66,7 @@ Linux 工作区测试需要 `dbus-daemon`：KDE 回归测试启动独立的私�
 ```sh
 python3 scripts/ci-reference-fonts.py
 mkdir -p target/ci-private/config target/ci-private/data target/ci-private/state
-env -u MARK_SHOT_LANG \
+env -u MINI_SHOT_LANG \
   FONTCONFIG_FILE="$PWD/target/ci-private/fonts/fonts.conf" \
   XDG_CONFIG_HOME="$PWD/target/ci-private/config" \
   XDG_DATA_HOME="$PWD/target/ci-private/data" \
@@ -90,7 +90,7 @@ cargo test --workspace --locked
 | Python 验证工具 | `uv run --with pillow --with numpy python -m unittest discover -s scripts -p 'test_*.py'` |
 | 打包脚本 | `uv run --with pyyaml python -m unittest discover -s tests/packaging -v` |
 | 工作流 | `bash scripts/packaging/check_workflows.sh` |
-| 媒体库 | `MARK_SHOT_MEDIA_LIBRARY="$PWD/target/media-linux/libmarkshot-media.so" cargo test -p shot-media --locked -- --ignored` |
+| 媒体库 | `MINI_SHOT_MEDIA_LIBRARY="$PWD/target/media-linux/libminishot-media.so" cargo test -p shot-media --locked -- --ignored` |
 
 部分测试标记为 `#[ignore]`，因为它们依赖外部资源，例如识别模型、网络服务或媒体库。
 
@@ -113,7 +113,7 @@ uv run --no-project --python /usr/bin/python3 python scripts/wayland_test_runtim
 桌面输入或终止窗口：
 
 ```sh
-python3 scripts/check_foll_pin.py --iterations 3 --output target/foll-pin-kde-cancel.json -- mark-shot --capture
+python3 scripts/check_foll_pin.py --iterations 3 --output target/foll-pin-kde-cancel.json -- mini-shot --capture
 ```
 
 JSON 记录每次截图前后的获取与释放计数、内核版本和桌面环境，并有界等待释放。验证贴图时增加
@@ -148,7 +148,7 @@ python3 scripts/packaging/install_linux.py \
 安装包使用 Inno Setup 编译，并验证静默安装、文件摘要、程序启动和卸载清理。
 单格式工作流的手动执行生成 Actions 产物，不会公开不完整的 GitHub Release。
 对于正式 `v*` 标签，`native-release.yml` 与 `native-release-publish.yml` 会在 GitHub Release
-公开后自动同步已校验的 `mark-shot` 与 `mark-shot-bin` 元数据至 AUR；单独手动执行 `aur-publish.yml`
+公开后自动同步已校验的 `mini-shot` 与 `mini-shot-bin` 元数据至 AUR；单独手动执行 `aur-publish.yml`
 或 `release-aur-bin.yml` 时仍需显式启用上传开关。
 
 创建标签之前，在 `release/notes/<version>.md` 编写更新描述。发布脚本先创建草稿，逐个核验远程

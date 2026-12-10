@@ -13,7 +13,7 @@ pub(super) fn select(
 ) -> Option<PathBuf> {
     state_directory
         .or(local_directory)
-        .map(|directory| directory.join("mark-shot").join("tools.toml"))
+        .map(|directory| directory.join("mini-shot").join("tools.toml"))
 }
 
 /// 【工具偏好】【系统目录】无参数，返回当前平台的偏好路径，不创建文件

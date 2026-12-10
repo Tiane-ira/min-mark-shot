@@ -1,6 +1,6 @@
 //! 【取色器测试】【原版几何】几何取自实际 Qt 控件，不使用旧配置推算控件尺寸
 
-use mark_shot::{
+use mini_shot::{
     renderer::Painter,
     ui::color_popover::{self, ColorField, ColorPickerPopover, layout, parse_hex_color},
 };
@@ -147,7 +147,7 @@ fn history_is_deduplicated_and_hit_testing_honors_qt_clipping() {
 
 /// 【取色器测试】【主题底色】按 sample 核对宿主实际 RGBA，允许一单位预乘舍入；返回是否为未泄漏控件的底色
 fn is_popup_background(sample: tiny_skia::ColorU8) -> bool {
-    let color = mark_shot::theme::toolbar::Palette::current().popup_fill;
+    let color = mini_shot::theme::toolbar::Palette::current().popup_fill;
     [sample.red(), sample.green(), sample.blue(), sample.alpha()]
         .into_iter()
         .zip([color.0, color.1, color.2, color.3])
@@ -194,17 +194,17 @@ fn handles_are_clipped_to_each_individual_control() {
     }
 }
 
-/// 【取色器测试】【渲染证据】按 MARK_SHOT_COLOR_ARTIFACTS 输出零原点面板供实际 Qt 像素对照；普通测试不写文件
+/// 【取色器测试】【渲染证据】按 MINI_SHOT_COLOR_ARTIFACTS 输出零原点面板供实际 Qt 像素对照；普通测试不写文件
 #[test]
 #[ignore = "requires an explicit artifact directory"]
 fn render_reference_fixture() {
-    let root = std::path::PathBuf::from(std::env::var("MARK_SHOT_COLOR_ARTIFACTS").unwrap());
+    let root = std::path::PathBuf::from(std::env::var("MINI_SHOT_COLOR_ARTIFACTS").unwrap());
     std::fs::create_dir_all(&root).unwrap();
     let mut picker = picker();
-    if let Ok(color) = std::env::var("MARK_SHOT_REFERENCE_COLOR") {
+    if let Ok(color) = std::env::var("MINI_SHOT_REFERENCE_COLOR") {
         picker.select_color(parse_hex_color(&color).unwrap());
     }
-    if let Ok(history) = std::env::var("MARK_SHOT_REFERENCE_HISTORY") {
+    if let Ok(history) = std::env::var("MINI_SHOT_REFERENCE_HISTORY") {
         picker.history = serde_json::from_str::<Vec<String>>(&history)
             .unwrap()
             .iter()

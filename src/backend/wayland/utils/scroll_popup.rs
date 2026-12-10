@@ -87,9 +87,9 @@ impl ScrollPopup {
     ) -> Window {
         let parent =
             shell.create_window(compositor.create_surface(qh), WindowDecorations::None, qh);
-        parent.set_title("mark-shot");
+        parent.set_title("mini-shot");
         parent.set_app_id(crate::backend::wayland::app_identity::current(
-            "mark-shot-scroll",
+            "mini-shot-scroll",
         ));
         parent.set_min_size(Some((1, 1)));
         parent.set_max_size(Some((1, 1)));

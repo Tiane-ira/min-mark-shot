@@ -1,7 +1,7 @@
 //! 【窗口输入法测试】【显示上下文】验证实际编辑器的有界正文、隐藏光标和分数缩放裁切
 
 use cosmic_text::{FontSystem, SwashCache};
-use mark_shot::{
+use mini_shot::{
     types::text_input::{ChangeCause, Edit, Focus, Preedit, Snapshot},
     ui::text_editor::{InputArea, TextEditor},
 };
@@ -37,7 +37,7 @@ fn surrounding_context_is_bounded_and_preserves_document_offsets() {
         "tail".repeat(1500)
     );
     let boundaries: Vec<_> = text.char_indices().map(|(index, _)| index).collect();
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let mut editor = TextEditor::new(&text, &mut fonts);
     let rect = Rect::from_xywh(11.0, 19.0, 320.0, 100.0).unwrap();
     for index in (0..boundaries.len()).step_by(127) {
@@ -70,7 +70,7 @@ fn surrounding_context_is_bounded_and_preserves_document_offsets() {
 /// 【窗口输入法测试】【上下文拒绝】超长选择和空字符不能进入协议周边正文，无参数、无返回值
 #[test]
 fn oversized_selection_and_nul_context_are_omitted() {
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let rect = Rect::from_xywh(0.0, 0.0, 200.0, 100.0).unwrap();
     let mut editor = TextEditor::new(&"a".repeat(5000), &mut fonts);
     editor.set_byte_selection(&mut fonts, 5000, 0);
@@ -92,7 +92,7 @@ fn oversized_selection_and_nul_context_are_omitted() {
 /// 【窗口输入法测试】【静止去重】同一编辑器重复同步不产生快照，候选只改变显示光标不改变正文上下文，无参数、无返回值
 #[test]
 fn unchanged_snapshots_are_suppressed_before_and_during_preedit() {
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let rect = Rect::from_xywh(7.0, 9.0, 240.0, 70.0).unwrap();
     let mut editor = TextEditor::new("base", &mut fonts);
     editor.set_byte_selection(&mut fonts, 4, 4);
@@ -141,7 +141,7 @@ fn draw(
 /// 【窗口输入法测试】【隐藏光标】输入法隐藏光标时聚焦画面与无焦点画面完全相同，候选字形与下划线仍存在，无参数、无返回值
 #[test]
 fn hidden_preedit_cursor_is_not_drawn_at_any_supported_scale() {
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let rect = Rect::from_xywh(13.0, 17.0, 74.0, 43.0).unwrap();
     let mut editor = TextEditor::new("base", &mut fonts);
     editor.set_byte_selection(&mut fonts, 4, 4);

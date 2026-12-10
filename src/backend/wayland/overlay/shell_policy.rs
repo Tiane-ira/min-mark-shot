@@ -25,7 +25,7 @@ impl Policy {
         Self {
             kde,
             layer: Layer::Overlay,
-            namespace: if kde { "utility" } else { "mark-shot" },
+            namespace: if kde { "utility" } else { "mini-shot" },
         }
     }
 
@@ -103,7 +103,7 @@ mod tests {
             let mut policy = Policy::for_desktop(desktop);
             policy.sync(true, false, &HashMap::new());
             assert_eq!(policy.layer(false), Layer::Overlay);
-            assert_eq!(policy.namespace, "mark-shot");
+            assert_eq!(policy.namespace, "mini-shot");
         }
     }
 

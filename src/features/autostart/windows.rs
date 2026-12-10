@@ -9,12 +9,12 @@ use windows_sys::Win32::{
     },
 };
 
-/// 【开机启动】【注册表更新】按 executable、config、enabled 创建或删除 MarkShot 用户启动值，返回系统错误
+/// 【开机启动】【注册表更新】按 executable、config、enabled 创建或删除 MiniShot 用户启动值，返回系统错误
 pub(super) fn update(executable: &Path, config: &Path, enabled: bool) -> io::Result<()> {
     let key: Vec<u16> = "Software\\Microsoft\\Windows\\CurrentVersion\\Run\0"
         .encode_utf16()
         .collect();
-    let name: Vec<u16> = "MarkShot\0".encode_utf16().collect();
+    let name: Vec<u16> = "MiniShot\0".encode_utf16().collect();
     let command = enabled.then(|| command(executable, config));
     write(&key, &name, command.as_deref())
 }
@@ -130,22 +130,22 @@ mod tests {
     fn registry_roundtrip_preserves_other_values() {
         let directory = tempfile::tempdir().unwrap();
         let key: Vec<u16> = format!(
-            "Software\\MarkShotAutostartTest-{}\0",
+            "Software\\MiniShotAutostartTest-{}\0",
             directory.path().file_name().unwrap().to_string_lossy()
         )
         .encode_utf16()
         .collect();
-        let name: Vec<u16> = "MarkShot\0".encode_utf16().collect();
+        let name: Vec<u16> = "MiniShot\0".encode_utf16().collect();
         let neighbor: Vec<u16> = "Other\0".encode_utf16().collect();
         let command = command(
-            Path::new("C:\\应用 程序\\mark-shot.exe"),
+            Path::new("C:\\应用 程序\\mini-shot.exe"),
             Path::new("C:\\用户\\配置.toml"),
         );
         write(&key, &name, None).unwrap();
         write(&key, &neighbor, Some(&command)).unwrap();
         write(&key, &name, Some(&command)).unwrap();
         assert_eq!(read(&key, &name), Some((REG_SZ, command.clone())));
-        let moved: Vec<u16> = "\"C:\\New Location\\mark-shot.exe\" --background\0"
+        let moved: Vec<u16> = "\"C:\\New Location\\mini-shot.exe\" --background\0"
             .encode_utf16()
             .collect();
         write(&key, &name, Some(&moved)).unwrap();
@@ -164,12 +164,12 @@ mod tests {
     #[test]
     fn preserves_unicode_and_spaces_in_command() {
         let command = super::command(
-            std::path::Path::new("C:\\应用 程序\\mark-shot.exe"),
+            std::path::Path::new("C:\\应用 程序\\mini-shot.exe"),
             std::path::Path::new("C:\\用户\\配置 文件.toml"),
         );
         assert_eq!(
             String::from_utf16(&command).unwrap(),
-            "\"C:\\应用 程序\\mark-shot.exe\" --background --config \"C:\\用户\\配置 文件.toml\"\0"
+            "\"C:\\应用 程序\\mini-shot.exe\" --background --config \"C:\\用户\\配置 文件.toml\"\0"
         );
     }
 }

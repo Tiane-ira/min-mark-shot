@@ -168,7 +168,7 @@ mod tests {
                 &mut menu,
                 None,
             );
-            if let Some(directory) = std::env::var_os("MARK_SHOT_TEXT_MENU_ARTIFACTS") {
+            if let Some(directory) = std::env::var_os("MINI_SHOT_TEXT_MENU_ARTIFACTS") {
                 std::fs::create_dir_all(&directory).unwrap();
                 menu.pixmap
                     .as_ref()

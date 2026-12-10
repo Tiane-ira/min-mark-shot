@@ -1,6 +1,6 @@
 //! 【贴图测试】【输出放置】负坐标、输出间隙、裁切偏移和最小可见区域
 
-use mark_shot::features::pinned_image::placement::{Geometry, best_output, place};
+use mini_shot::features::pinned_image::placement::{Geometry, best_output, place};
 
 /// 【贴图测试】【相交选择】使用相交面积而非指针所在输出决定归属，面积相同时以中心距离决胜
 #[test]

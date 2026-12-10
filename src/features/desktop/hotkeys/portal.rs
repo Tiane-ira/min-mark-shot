@@ -141,11 +141,11 @@ pub(super) async fn run(
         } else {
             let preferred = trigger(shortcut)?;
             let preferred_window = window_shortcut.map(trigger).transpose()?;
-            let mut requested = vec![NewShortcut::new("screenshot", "Mark Shot — Screenshot")
+            let mut requested = vec![NewShortcut::new("screenshot", "Mini Shot — Screenshot")
                 .preferred_trigger(preferred.as_str())];
             if let Some(preferred) = &preferred_window {
                 requested.push(
-                    NewShortcut::new("active-window", "Mark Shot — Active window screenshot")
+                    NewShortcut::new("active-window", "Mini Shot — Active window screenshot")
                         .preferred_trigger(preferred.as_str()),
                 );
             }

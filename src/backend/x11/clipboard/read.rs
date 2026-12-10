@@ -25,7 +25,7 @@ pub fn read(mime: &str, primary: bool, limit: usize) -> crate::AppResult<Vec<u8>
         display.atom("CLIPBOARD")?
     };
     let target = display.atom(mime)?;
-    let property = display.atom("MARK_SHOT_SELECTION")?;
+    let property = display.atom("MINI_SHOT_SELECTION")?;
     let incr = display.atom("INCR")?;
     display.connection.convert_selection(
         surface.window,
@@ -118,7 +118,7 @@ pub fn targets(primary: bool) -> crate::AppResult<Vec<String>> {
         display.atom("CLIPBOARD")?
     };
     let target = display.atom("TARGETS")?;
-    let property = display.atom("MARK_SHOT_TARGETS")?;
+    let property = display.atom("MINI_SHOT_TARGETS")?;
     display.connection.convert_selection(
         surface.window,
         selection,

@@ -1,7 +1,7 @@
 //! 【输入法测试】【协议边界】核验 UTF-8 位置、有限上下文和原子交付，原版样本不代替生产接入验证
 
 use cosmic_text::Cursor;
-use mark_shot::{
+use mini_shot::{
     features::text::input_method::{positions, surrounding, transaction::Pending},
     types::text_input::{Batch, Preedit},
 };

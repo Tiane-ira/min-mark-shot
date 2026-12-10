@@ -9,6 +9,7 @@ pub(super) enum Action {
     Pin,
     Delay(u64),
     CancelDelay,
+    Settings,
     Quit,
 }
 
@@ -21,6 +22,7 @@ impl Action {
             Self::CaptureWindow => Some(&["--window"]),
             Self::Fullscreen => Some(&["--fullscreen"]),
             Self::Pin => Some(&["--pin-clipboard"]),
+            Self::Settings => Some(&["--settings"]),
             Self::Delay(_) | Self::CancelDelay | Self::Quit => None,
         }
     }
@@ -49,6 +51,7 @@ mod tests {
             matches!(command(Action::Fullscreen), Command::Editor(launch) if launch.fullscreen && launch.mode == crate::types::Mode::Editor)
         );
         assert!(matches!(command(Action::Pin), Command::PinClipboard));
+        assert!(matches!(command(Action::Settings), Command::Settings));
         #[cfg(target_os = "linux")]
         assert!(
             matches!(command(Action::CaptureWindow), Command::Editor(launch) if launch.mode == crate::types::Mode::Window)

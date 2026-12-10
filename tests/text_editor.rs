@@ -1,5 +1,5 @@
 use cosmic_text::{Action, FontSystem};
-use mark_shot::{
+use mini_shot::{
     backend::window::KeyInput,
     keys::{Key, Mods},
     ui::text_editor::{EditEvent, TextEditor},
@@ -7,7 +7,7 @@ use mark_shot::{
 
 /// 【编辑测试】【字体环境】返回只使用项目字体的编辑器及字体系统
 fn editor(text: &str) -> (TextEditor, FontSystem) {
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     (TextEditor::new(text, &mut fonts), fonts)
 }
 

@@ -8,23 +8,23 @@ const THREAD_TIMEOUT: Duration = Duration::from_millis(200);
 const TARGETS: &[(&str, &str, &str)] = &[
     (
         "org.gnome.Shell",
-        "/org/gnome/Shell/Extensions/MarkShotPin",
-        "org.gnome.Shell.Extensions.MarkShotPin",
+        "/org/gnome/Shell/Extensions/MiniShotPin",
+        "org.gnome.Shell.Extensions.MiniShotPin",
     ),
     (
-        "org.gnome.Shell.Extensions.MarkShotPin",
-        "/org/gnome/Shell/Extensions/MarkShotPin",
-        "org.gnome.Shell.Extensions.MarkShotPin",
+        "org.gnome.Shell.Extensions.MiniShotPin",
+        "/org/gnome/Shell/Extensions/MiniShotPin",
+        "org.gnome.Shell.Extensions.MiniShotPin",
     ),
     (
         "org.gnome.Shell",
-        "/org/gnome/Shell/Extensions/MarkShotScrollHelper",
-        "org.gnome.Shell.Extensions.MarkShotScrollHelper",
+        "/org/gnome/Shell/Extensions/MiniShotScrollHelper",
+        "org.gnome.Shell.Extensions.MiniShotScrollHelper",
     ),
     (
-        "org.gnome.Shell.Extensions.MarkShotScrollHelper",
-        "/org/gnome/Shell/Extensions/MarkShotScrollHelper",
-        "org.gnome.Shell.Extensions.MarkShotScrollHelper",
+        "org.gnome.Shell.Extensions.MiniShotScrollHelper",
+        "/org/gnome/Shell/Extensions/MiniShotScrollHelper",
+        "org.gnome.Shell.Extensions.MiniShotScrollHelper",
     ),
 ];
 
@@ -142,7 +142,7 @@ mod tests {
         point: (i32, i32),
     }
 
-    #[zbus::interface(name = "org.gnome.Shell.Extensions.MarkShotPin")]
+    #[zbus::interface(name = "org.gnome.Shell.Extensions.MiniShotPin")]
     impl MockPinExtension {
         fn pointer_position(&self) -> (i32, i32) {
             self.point
@@ -226,7 +226,7 @@ mod tests {
                 .name("org.gnome.Shell")
                 .unwrap()
                 .serve_at(
-                    "/org/gnome/Shell/Extensions/MarkShotPin",
+                    "/org/gnome/Shell/Extensions/MiniShotPin",
                     MockPinExtension { point: (2300, 420) },
                 )
                 .unwrap()

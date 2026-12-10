@@ -1,6 +1,6 @@
 //! 【选区尺寸测试】【词语对照】用原版键盘样本验证边界、选择方向、拒绝删除及撤销恢复
 
-use mark_shot::ui::{
+use mini_shot::ui::{
     selection_size::{field::NumberField, navigation},
     text_field::LineEditState,
 };

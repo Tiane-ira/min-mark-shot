@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use cosmic_text::{Action, Edit, Editor, FontSystem, Motion, Selection, SwashCache};
-use mark_shot::{
+use mini_shot::{
     features::text::{TextAppearance, geometry},
     tools::text::{ensure_text_editor, render_text_annotation, update_text_bbox_inline},
     types::{Annotation, AnnotationShape},
@@ -39,7 +39,7 @@ fn annotation(text: &str) -> Annotation {
 
 /// 【文字测试】【排版环境】根据 ann 返回已同步边界的编辑器与字体系统；不连接显示服务器
 fn layout(ann: &mut Annotation) -> (Editor<'static>, FontSystem) {
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let mut editors = HashMap::new();
     let editor = ensure_text_editor(ann, &mut editors, &mut fonts);
     update_text_bbox_inline(ann, editor, &mut fonts);
@@ -92,7 +92,7 @@ fn point_sizes_match_the_qt_integer_pixel_conversion() {
 /// 【文字测试】【背景内边距】透明背景与不透明背景共用左右六、上下四个原图像素，边界向上取整
 #[test]
 fn transparent_background_keeps_symmetric_padding() {
-    let mut ann = annotation("Mark Shot");
+    let mut ann = annotation("Mini Shot");
     let (editor, _) = layout(&mut ann);
     let (width, height) = editor.with_buffer(|buffer| {
         let run = buffer.layout_runs().next().unwrap();
@@ -121,7 +121,7 @@ fn empty_and_trailing_lines_contribute_to_bounds() {
 /// 【文字测试】【字体缓存】内置字体无需系统安装，重复同步保留光标与选择；字号变化时同步新缓存与边界
 #[test]
 fn cached_layout_keeps_selection_but_updates_changed_properties() {
-    let mut ann = annotation("Mark Shot");
+    let mut ann = annotation("Mini Shot");
     let (mut editor, mut fonts) = layout(&mut ann);
     editor.set_selection(Selection::Normal(cosmic_text::Cursor::new(0, 0)));
     editor.action(&mut fonts, Action::Motion(Motion::BufferEnd));
@@ -284,7 +284,7 @@ fn inactive_selection_does_not_leak_into_export_pixels() {
 #[test]
 fn selection_colored_glyphs_are_not_treated_as_highlight_rectangles() {
     let mut ann = annotation("MMMM");
-    ann.color = mark_shot::theme::color::text_selection().color();
+    ann.color = mini_shot::theme::color::text_selection().color();
     let (mut editor, mut fonts) = layout(&mut ann);
     let expected = draw(
         &ann,
@@ -395,7 +395,7 @@ fn wrapping_uses_content_width_and_scales_with_the_background() {
 #[test]
 fn too_narrow_boxes_disable_wrapping_at_every_scale() {
     for scale in [0.5, 0.75, 1.0, 1.25] {
-        let mut ann = annotation("Mark Shot");
+        let mut ann = annotation("Mini Shot");
         if let AnnotationShape::Text {
             frame, appearance, ..
         } = &mut ann.shape
@@ -415,13 +415,13 @@ fn too_narrow_boxes_disable_wrapping_at_every_scale() {
 /// 【文字测试】【重复匹配】反复取得同一家族四种样式不重复加载字体文件，界面默认家族仍为内置 Inter
 #[test]
 fn repeated_font_matching_does_not_duplicate_faces_or_change_ui_family() {
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     for (bold, italic) in [(false, false), (true, false), (true, true), (false, true)] {
-        let family = mark_shot::fonts::text_faces::family(&mut fonts, "Sans Serif", bold, italic);
+        let family = mini_shot::fonts::text_faces::family(&mut fonts, "Sans Serif", bold, italic);
         let count = fonts.db().len();
         for _ in 0..4 {
             assert_eq!(
-                mark_shot::fonts::text_faces::family(&mut fonts, "Sans Serif", bold, italic),
+                mini_shot::fonts::text_faces::family(&mut fonts, "Sans Serif", bold, italic),
                 family
             );
             assert_eq!(fonts.db().len(), count);
@@ -437,12 +437,12 @@ fn repeated_font_matching_does_not_duplicate_faces_or_change_ui_family() {
     assert_eq!(fonts.db().face(id).unwrap().families[0].0, "Inter");
 }
 
-/// 【文字测试】【原版证据】从 MARK_SHOT_TEXT_CASES 读取 JSON 场景，写入 MARK_SHOT_TEXT_ARTIFACTS；普通测试不写文件
+/// 【文字测试】【原版证据】从 MINI_SHOT_TEXT_CASES 读取 JSON 场景，写入 MINI_SHOT_TEXT_ARTIFACTS；普通测试不写文件
 #[test]
 #[ignore = "requires explicit reference case and artifact directories"]
 fn render_reference_fixture() {
-    let cases = std::path::PathBuf::from(std::env::var("MARK_SHOT_TEXT_CASES").unwrap());
-    let output = std::path::PathBuf::from(std::env::var("MARK_SHOT_TEXT_ARTIFACTS").unwrap());
+    let cases = std::path::PathBuf::from(std::env::var("MINI_SHOT_TEXT_CASES").unwrap());
+    let output = std::path::PathBuf::from(std::env::var("MINI_SHOT_TEXT_ARTIFACTS").unwrap());
     std::fs::create_dir_all(&output).unwrap();
     for path in std::fs::read_dir(cases)
         .unwrap()
@@ -454,8 +454,8 @@ fn render_reference_fixture() {
         let config: serde_json::Value =
             serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
         let scale = config["scale"].as_f64().unwrap_or(1.0) as f32;
-        let mut ann = annotation(config["text"].as_str().unwrap_or("Mark Shot"));
-        ann.color = mark_shot::ui::color_popover::parse_hex_color(
+        let mut ann = annotation(config["text"].as_str().unwrap_or("Mini Shot"));
+        ann.color = mini_shot::ui::color_popover::parse_hex_color(
             config["color"].as_str().unwrap_or("FF4D4D"),
         )
         .unwrap();
@@ -478,13 +478,13 @@ fn render_reference_fixture() {
             frame.width = config["wrap_width"]
                 .as_f64()
                 .map(|width| width as f32 * scale);
-            appearance.background = mark_shot::ui::color_popover::parse_hex_color(
+            appearance.background = mini_shot::ui::color_popover::parse_hex_color(
                 config["background"].as_str().unwrap_or("00000000"),
             )
             .unwrap();
         }
-        let mut fonts = mark_shot::fonts::bundled();
-        mark_shot::fonts::add_system(&mut fonts, mark_shot::fonts::system());
+        let mut fonts = mini_shot::fonts::bundled();
+        mini_shot::fonts::add_system(&mut fonts, mini_shot::fonts::system());
         let mut editors = HashMap::new();
         let editor = ensure_text_editor(&ann, &mut editors, &mut fonts);
         update_text_bbox_inline(&mut ann, editor, &mut fonts);

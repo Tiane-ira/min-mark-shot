@@ -15,7 +15,6 @@ pub mod magnifier;
 pub(crate) mod menu_style;
 pub(crate) mod micro_badge;
 pub mod panel;
-pub(crate) mod scrollbar;
 pub mod selection_size;
 pub mod settings_panel;
 pub mod single_line;

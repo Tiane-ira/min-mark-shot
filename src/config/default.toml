@@ -1,4 +1,4 @@
-# Mark Shot 完整配置参考（--default-config 输出）
+# Mini Shot 完整配置参考（--default-config 输出）
 # 首次启动只创建最小偏好文件；未写入的字段自动继承当前版本默认值
 # 删除单项可以恢复继承。设置窗口保留注释和未知字段，按项原子保存
 # [ui].theme 控制明暗模式；[theme] 以及各组件尺寸属于高级外观参数
@@ -9,7 +9,7 @@
 # 【界面主题】【明暗选择】默认浅色；Ctrl+Shift+L 切换并保存，设置窗口无需打开
 theme = "light"
 
-# system | english | chinese; MARK_SHOT_LANG takes precedence
+# system | english | chinese; MINI_SHOT_LANG takes precedence
 language = ""
 
 [desktop]
@@ -134,6 +134,7 @@ copy = "Ctrl+C"
 save = "Ctrl+S"
 save_as = "Ctrl+Alt+S"
 pin = "Ctrl+P"
+settings = "Ctrl+,"
 cancel = "Escape"
 undo = "Ctrl+Z"
 redo = ["Ctrl+Shift+Z", "Ctrl+Y"]
@@ -178,7 +179,7 @@ main = [
     "separator", "clear", "undo", "redo",
 ]
 actions = [
-    "scope", "separator", "pin", "copy", "save_as", "save", "separator", "cancel",
+    "scope", "separator", "pin", "copy", "save_as", "save", "separator", "settings", "cancel",
 ]
 main_vertical = false
 actions_vertical = true
@@ -377,7 +378,7 @@ outline_width = 0.04
 # selected_text = "#E5EDEF"     # theme.foreground
 
 # What a new annotation starts with. The last used values are remembered in
-# ~/.local/state/mark-shot/tools.toml and overrides these.
+# ~/.local/state/mini-shot/tools.toml and overrides these.
 [tools]
 # 【标注】【默认颜色】沿用原版红色，序号白色文字保持可见；已有保存颜色仍优先
 color = "#FF4D4D"

@@ -160,3 +160,29 @@ fn panels_on_another_monitor_are_not_hit() {
         super::super::ui_hit::UiHit::None
     ));
 }
+
+/// 【输入测试】【工具栏设置】点击工具栏设置按钮会请求打开设置并退出截图，不触发输出导出
+#[test]
+fn toolbar_settings_button_requests_settings_and_cancels_overlay() {
+    let mut state = editor();
+    let mut dirty = 0;
+    state.selection.zone = tiny_skia::Rect::from_xywh(80.0, 80.0, 400.0, 300.0);
+    refresh_panels(&mut state, &mut dirty);
+    let index = state
+        .toolbar
+        .items
+        .iter()
+        .position(|item| matches!(item, ToolbarItem::Button(ToolbarButton::Settings)))
+        .unwrap();
+    let cell = state.toolbar.cell(index).unwrap();
+    let point = (
+        f64::from(state.toolbar.render_pos.0 + cell.left() + cell.width() / 2.0),
+        f64::from(state.toolbar.render_pos.1 + cell.top() + cell.height() / 2.0),
+    );
+    pointer(&mut state, point.0, point.1, &mut dirty);
+    handle_pointer_button(&mut state, MouseButton::Left, true, &mut dirty);
+    handle_pointer_button(&mut state, MouseButton::Left, false, &mut dirty);
+    assert!(state.open_settings);
+    assert!(state.cancel);
+    assert!(state.finish.is_none());
+}

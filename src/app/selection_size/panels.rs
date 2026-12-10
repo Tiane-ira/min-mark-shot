@@ -120,7 +120,10 @@ pub(in crate::app) fn update(state: &mut EditorState, dirty: &mut u32) {
         state.selection_size.field_drag = None;
     } else {
         let (values, maximum) = dimensions.unwrap();
-        let language = Language::current();
+        let language = *state
+            .selection_size
+            .language
+            .get_or_insert_with(Language::current);
         let editing_or_popup = state
             .selection_size
             .panel

@@ -1,0 +1,152 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows x86_64
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Package Windows archive
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if (-not $tag.StartsWith("v")) { $tag = "v0.1.0" }
+          New-Item -ItemType Directory -Force -Path dist, stage | Out-Null
+          Copy-Item target\release\mini-shot.exe stage\mini-shot.exe
+          if (Test-Path LICENSE) { Copy-Item LICENSE stage\LICENSE }
+          if (Test-Path README.md) { Copy-Item README.md stage\README.md }
+          Compress-Archive -Path stage\* -DestinationPath "dist\mini-shot-$tag-windows-x86_64.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86_64
+          path: dist/*.zip
+
+  build-linux-deb:
+    name: Linux Debian (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install system build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config \
+            clang \
+            libclang-dev \
+            libwayland-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            libxcb1-dev \
+            libpipewire-0.3-dev \
+            libfontconfig-dev \
+            libfreetype-dev
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Package .deb
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "${TAG}" != v* ]]; then
+            TAG="v0.1.0"
+          fi
+          VERSION="${TAG#v}"
+          ARCH="${{ matrix.arch }}"
+          PKG="pkg"
+          mkdir -p "${PKG}/DEBIAN" \
+                   "${PKG}/usr/bin" \
+                   "${PKG}/usr/share/applications" \
+                   "${PKG}/usr/share/icons/hicolor/scalable/apps"
+          install -m 0755 target/release/mini-shot "${PKG}/usr/bin/mini-shot"
+          install -m 0644 packaging/desktop/mini-shot.desktop "${PKG}/usr/share/applications/mini-shot.desktop"
+          install -m 0644 assets/hicolor/scalable/apps/mini-shot.svg "${PKG}/usr/share/icons/hicolor/scalable/apps/mini-shot.svg"
+          printf '%s\n' \
+            "Package: mini-shot" \
+            "Version: ${VERSION}" \
+            "Section: graphics" \
+            "Priority: optional" \
+            "Architecture: ${ARCH}" \
+            "Maintainer: Mini Shot Contributors" \
+            "Depends: libc6, libwayland-client0, libxkbcommon0, libxkbcommon-x11-0, libxcb1, libpipewire-0.3-0t64 | libpipewire-0.3-0, libfontconfig1, libfreetype6" \
+            "Description: Mini Shot lightweight screenshot and annotation tool" \
+            > "${PKG}/DEBIAN/control"
+          mkdir -p dist
+          dpkg-deb --root-owner-group --build "${PKG}" "dist/mini-shot_${VERSION}_${ARCH}.deb"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-deb-${{ matrix.arch }}
+          path: dist/*.deb
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-windows, build-linux-deb]
+    runs-on: ubuntu-24.04
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          NOTES_FILE="$(mktemp)"
+          printf '%s\n' \
+            "## Mini Shot ${TAG}" \
+            "" \
+            "### Downloads" \
+            "- **Windows (x86_64)**: \`mini-shot-${TAG}-windows-x86_64.zip\`" \
+            "- **Debian / Ubuntu (amd64)**: \`mini-shot_${VERSION}_amd64.deb\`" \
+            "- **Debian / Ubuntu (arm64)**: \`mini-shot_${VERSION}_arm64.deb\`" \
+            "- Checksums: \`SHA256SUMS.txt\`" \
+            "" \
+            "### Highlights" \
+            "- Renamed project and packages cleanly to \`mini-shot\`" \
+            "- Added Settings UI accessible from system tray right-click menu and toolbar" \
+            "- Replaced shortcut text input with click-to-capture key recording" \
+            "- Optimized rectangular selection drag/resize responsiveness" \
+            "- Cleaned up unused files, assets, fixtures, and dead code" \
+            "" \
+            "> Note: macOS ARM (\`aarch64-apple-darwin\`) is not yet supported in this release." \
+            > "${NOTES_FILE}"
+          gh release create "${TAG}" dist/* \
+            --repo "${{ github.repository }}" \
+            --title "Mini Shot ${TAG}" \
+            --notes-file "${NOTES_FILE}"

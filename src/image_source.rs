@@ -56,7 +56,7 @@ impl ImageSource {
             log::error!("【图像原件】【缓存选择】没有可用缓存目录，继续使用原始像素");
             return Self::memory(pixels);
         };
-        Self::store_in(pixels, &directory.join("mark-shot").join(kind))
+        Self::store_in(pixels, &directory.join("mini-shot").join(kind))
     }
 
     /// 【图像原件】【缓存入口】按pixels和directory创建私有大图缓存，返回来源；文件错误不丢弃原像素

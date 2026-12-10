@@ -1,5 +1,5 @@
 use cosmic_text::FontSystem;
-use mark_shot::{
+use mini_shot::{
     backend::window::KeyInput,
     keys::{Key, Mods},
     types::text_input::{Edit, Preedit, Replacement},
@@ -165,7 +165,7 @@ fn qt_text_edit_and_line_edit_input_method_states_match() {
     assert_eq!(reference.table_editor, "QLineEdit");
     assert_eq!(reference.scenarios.len(), 35);
     for scenario in reference.scenarios {
-        let mut fonts = mark_shot::fonts::bundled();
+        let mut fonts = mini_shot::fonts::bundled();
         let mut editor = if scenario.mode == "singleline" {
             TextEditor::new_single_line(&scenario.initial, &mut fonts)
         } else {

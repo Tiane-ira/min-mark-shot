@@ -1,27 +1,27 @@
 use crate::tools::Tool;
 use crate::types::Finish;
 
-pub const APPLICATION: &str = include_str!("../../assets/hicolor/scalable/apps/mark-shot.svg");
+pub const APPLICATION: &str = include_str!("../../assets/hicolor/scalable/apps/mini-shot.svg");
 
-pub const SELECTION: &str = include_str!("../../assets/icons/mark-shot/tool-move.svg");
-pub const ARROW: &str = include_str!("../../assets/icons/mark-shot/tool-arrow.svg");
-pub const RECTANGLE: &str = include_str!("../../assets/icons/mark-shot/tool-rectangle.svg");
-pub const TEXT: &str = include_str!("../../assets/icons/mark-shot/tool-text.svg");
-pub const PEN: &str = include_str!("../../assets/icons/mark-shot/tool-pen.svg");
-pub const PICK: &str = include_str!("../../assets/icons/mark-shot/tool-select.svg");
-pub const REDACT: &str = include_str!("../../assets/icons/mark-shot/tool-mosaic.svg");
+pub const SELECTION: &str = include_str!("../../assets/icons/mini-shot/tool-move.svg");
+pub const ARROW: &str = include_str!("../../assets/icons/mini-shot/tool-arrow.svg");
+pub const RECTANGLE: &str = include_str!("../../assets/icons/mini-shot/tool-rectangle.svg");
+pub const TEXT: &str = include_str!("../../assets/icons/mini-shot/tool-text.svg");
+pub const PEN: &str = include_str!("../../assets/icons/mini-shot/tool-pen.svg");
+pub const PICK: &str = include_str!("../../assets/icons/mini-shot/tool-select.svg");
+pub const REDACT: &str = include_str!("../../assets/icons/mini-shot/tool-mosaic.svg");
 pub const BLURRED: &str = include_str!("../../assets/icons/blur.svg");
 pub const PIXELATED: &str = include_str!("../../assets/icons/pixelate.svg");
 pub const ITALIC: &str = include_str!("../../assets/icons/italic.svg");
 pub const BOLD: &str = include_str!("../../assets/icons/bold.svg");
-pub const COPY: &str = include_str!("../../assets/icons/mark-shot/copy.svg");
-pub const CLOSE: &str = include_str!("../../assets/icons/mark-shot/cancel.svg");
-pub const CHEVRON_DOWN: &str = include_str!("../../assets/icons/mark-shot/chevron-down.svg");
+pub const COPY: &str = include_str!("../../assets/icons/mini-shot/copy.svg");
+pub const CLOSE: &str = include_str!("../../assets/icons/mini-shot/cancel.svg");
+pub const CHEVRON_DOWN: &str = include_str!("../../assets/icons/mini-shot/chevron-down.svg");
 pub const TRASH: &str = include_str!("../../assets/icons/trash.svg");
 pub const CHECK: &str = include_str!("../../assets/icons/check.svg");
-pub const MARK_SHOT_CHECK: &str = include_str!("../../assets/icons/mark-shot/check.svg");
-pub const PIN: &str = include_str!("../../assets/icons/mark-shot/pin.svg");
-pub const SAVE: &str = include_str!("../../assets/icons/mark-shot/save.svg");
+pub const MINI_SHOT_CHECK: &str = include_str!("../../assets/icons/mini-shot/check.svg");
+pub const PIN: &str = include_str!("../../assets/icons/mini-shot/pin.svg");
+pub const SAVE: &str = include_str!("../../assets/icons/mini-shot/save.svg");
 
 /// used in the toolbar
 pub fn get_svg_for_tool(tool: Tool) -> (&'static str, f32) {
@@ -63,7 +63,7 @@ pub const EXTRA_ICONS: &[&str] = &[
     CHEVRON_DOWN,
     TRASH,
     CHECK,
-    MARK_SHOT_CHECK,
+    MINI_SHOT_CHECK,
     PIN,
     SAVE,
 ];

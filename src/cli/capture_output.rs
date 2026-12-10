@@ -48,7 +48,7 @@ pub(super) fn destination(
         }
         return Ok(options.destination.clone());
     }
-    let base = options.output_name.as_deref().unwrap_or("mark-shot");
+    let base = options.output_name.as_deref().unwrap_or("mini-shot");
     if base.is_empty()
         || Path::new(base).components().count() != 1
         || matches!(base, "." | "..")

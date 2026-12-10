@@ -6,7 +6,7 @@
 
 ## 设置窗口
 
-打开方式：运行 `mark-shot --settings`，在编辑器中按 `Ctrl+,`，或点击工具栏的设置按钮。
+打开方式：运行 `mini-shot --settings`，在编辑器中按 `Ctrl+,`，或点击工具栏的设置按钮。
 
 | 页面 | 内容 |
 | --- | --- |
@@ -32,8 +32,8 @@
 
 | 平台 | 默认路径 |
 | --- | --- |
-| Linux | `~/.config/mark-shot/config.toml`（遵循 `XDG_CONFIG_HOME`） |
-| Windows | `%APPDATA%\mark-shot\config.toml` |
+| Linux | `~/.config/mini-shot/config.toml`（遵循 `XDG_CONFIG_HOME`） |
+| Windows | `%APPDATA%\mini-shot\config.toml` |
 
 `--config 文件` 仅对本次运行使用另一个文件。
 
@@ -41,10 +41,10 @@
 下面的命令输出带注释的完整配置参考：
 
 ```sh
-mark-shot --print-default-config
+mini-shot --print-default-config
 ```
 
-如果目录中没有 `config.toml`，但存在 Qt 版本留下的 `config.json`，Mark Shot 会读取该文件，
+如果目录中没有 `config.toml`，但存在 Qt 版本留下的 `config.json`，Mini Shot 会读取该文件，
 并继续以原格式写入。
 
 ## 常用选项
@@ -75,7 +75,7 @@ overlay = "auto"     # auto | window | layer
 ```toml
 [capture]
 freeze_scope = "all-screens"     # all-screens | cursor-screen
-hide_own_windows = true          # 截图时隐藏贴图等 Mark Shot 自身窗口
+hide_own_windows = true          # 截图时隐藏贴图等 Mini Shot 自身窗口
 show_start_bar = true            # 设为 false 时隐藏顶部选择/全屏/视频/GIF模式栏，直接拖选区域
 show_hints = true                # 设为 false 时隐藏左下角快捷键提示面板
 kde_kwin_screenshot = true       # 设为 false 时，KDE 上改用桌面门户
@@ -114,7 +114,7 @@ border_color = "#5EEAD4"
 border_width = 2.0
 ```
 
-`clipboard_image_scale` 控制剪贴板图片贴到屏幕时的显示尺寸。`auto` 优先使用 Mark Shot 复制截图时
+`clipboard_image_scale` 控制剪贴板图片贴到屏幕时的显示尺寸。`auto` 优先使用 Mini Shot 复制截图时
 写入 PNG 的设备像素比；没有该标记的图片（包括复制的图片文件）回退到系统缩放，文本/HTML 合成内容保持
 逻辑像素。`system` 对所有图片使用系统缩放；`1.0` 把图片像素当作逻辑像素。文本和 HTML 贴图在
 `auto`/`system` 下按系统缩放渲染以保持清晰；设置为 `1.0` 时使用逻辑像素。
@@ -143,19 +143,19 @@ command = ""             # 留空使用内置的 HTTP 上传
 timeout_ms = 60000
 
 [upload.env]
-MARK_SHOT_UPLOAD_URL = "https://image-host.example/upload"
-MARK_SHOT_UPLOAD_FIELD = "image"
-MARK_SHOT_UPLOAD_API_KEY = "token"
-MARK_SHOT_UPLOAD_AUTH_HEADER = "Authorization"
-MARK_SHOT_UPLOAD_AUTH_SCHEME = "Bearer"
-MARK_SHOT_UPLOAD_URL_PATH = "data.url"
+MINI_SHOT_UPLOAD_URL = "https://image-host.example/upload"
+MINI_SHOT_UPLOAD_FIELD = "image"
+MINI_SHOT_UPLOAD_API_KEY = "token"
+MINI_SHOT_UPLOAD_AUTH_HEADER = "Authorization"
+MINI_SHOT_UPLOAD_AUTH_SCHEME = "Bearer"
+MINI_SHOT_UPLOAD_URL_PATH = "data.url"
 ```
 
-- `MARK_SHOT_UPLOAD_URL_PATH` 是图片地址在 JSON 响应中的路径，各级以点号分隔。
+- `MINI_SHOT_UPLOAD_URL_PATH` 是图片地址在 JSON 响应中的路径，各级以点号分隔。
   未设置时依次尝试 `url`、`data.url`、`data.link`、`link` 和 `image.url`。
-- 以 `MARK_SHOT_UPLOAD_HEADER_` 开头的字段用于添加请求头，以 `MARK_SHOT_UPLOAD_FIELD_`
+- 以 `MINI_SHOT_UPLOAD_HEADER_` 开头的字段用于添加请求头，以 `MINI_SHOT_UPLOAD_FIELD_`
   开头的字段用于添加表单字段。
-- 设置 `command` 后，Mark Shot 改为运行该命令。`{image}` 会替换为临时 PNG 的路径；
+- 设置 `command` 后，Mini Shot 改为运行该命令。`{image}` 会替换为临时 PNG 的路径；
   命令中没有占位符时，路径追加到命令末尾。命令需要在输出的第一行给出地址，或输出带 `url` 字段的 JSON 对象。
 
 这些变量也可以设置在进程环境中，不写入文件。
@@ -197,16 +197,16 @@ max_file_size_mb = 1
 
 | 变量 | 作用 |
 | --- | --- |
-| `MARK_SHOT_LANG` | 界面语言，优先于 `[ui].language` |
-| `MARK_SHOT_BACKEND` | `auto`、`wayland` 或 `x11`，在 Linux 上强制指定显示协议 |
-| `MARK_SHOT_CAPTURE` | `kde`、`image-copy`、`screencopy` 或 `portal`，强制指定 Wayland 截图方式 |
-| `MARK_SHOT_LOG` | 日志级别：`error`、`warn`、`info`、`debug` 或 `trace` |
-| `MARK_SHOT_CONFIG_DIR` | 指定一个目录，使用其中 Qt 格式的 `config.json` |
-| `MARK_SHOT_OCR_MIRROR` | 文字识别模型下载的 HTTP/HTTPS GitHub 镜像前缀，优先于 `[ocr].download_mirror`；推理库使用官方 PyPI 资源 |
-| `MARK_SHOT_NIRI_PANEL_EDGE` | 旧版 niri 平铺窗口的面板边缘覆盖：`top`、`bottom`、`left`、`right` 或 `none` |
-| `MARK_SHOT_NIRI_PANEL_SIZE` | 面板独占区的逻辑像素高度或宽度，与边缘覆盖配合使用 |
-| `MARK_SHOT_MEDIA_LIBRARY` | 录制媒体库的绝对路径，用于开发构建 |
-| `MARK_SHOT_UPLOAD_*` | 上传设置，见上文 |
+| `MINI_SHOT_LANG` | 界面语言，优先于 `[ui].language` |
+| `MINI_SHOT_BACKEND` | `auto`、`wayland` 或 `x11`，在 Linux 上强制指定显示协议 |
+| `MINI_SHOT_CAPTURE` | `kde`、`image-copy`、`screencopy` 或 `portal`，强制指定 Wayland 截图方式 |
+| `MINI_SHOT_LOG` | 日志级别：`error`、`warn`、`info`、`debug` 或 `trace` |
+| `MINI_SHOT_CONFIG_DIR` | 指定一个目录，使用其中 Qt 格式的 `config.json` |
+| `MINI_SHOT_OCR_MIRROR` | 文字识别模型下载的 HTTP/HTTPS GitHub 镜像前缀，优先于 `[ocr].download_mirror`；推理库使用官方 PyPI 资源 |
+| `MINI_SHOT_NIRI_PANEL_EDGE` | 旧版 niri 平铺窗口的面板边缘覆盖：`top`、`bottom`、`left`、`right` 或 `none` |
+| `MINI_SHOT_NIRI_PANEL_SIZE` | 面板独占区的逻辑像素高度或宽度，与边缘覆盖配合使用 |
+| `MINI_SHOT_MEDIA_LIBRARY` | 录制媒体库的绝对路径，用于开发构建 |
+| `MINI_SHOT_UPLOAD_*` | 上传设置，见上文 |
 
 强制指定的后端无法连接时，程序报告错误，不会自行改用另一种显示服务。
 
@@ -214,13 +214,13 @@ max_file_size_mb = 1
 
 | 数据 | Linux 路径 |
 | --- | --- |
-| 配置 | `~/.config/mark-shot/` |
-| 工具的上次取值、日志文件 | `~/.local/state/mark-shot/` |
-| 文字识别模型 | `~/.local/share/mark-shot/models/` |
-| 文字识别推理库 | `~/.local/share/mark-shot/runtime/` |
-| 截图历史 | `~/.local/share/mark-shot/capture-history/` |
+| 配置 | `~/.config/mini-shot/` |
+| 工具的上次取值、日志文件 | `~/.local/state/mini-shot/` |
+| 文字识别模型 | `~/.local/share/mini-shot/models/` |
+| 文字识别推理库 | `~/.local/share/mini-shot/runtime/` |
+| 截图历史 | `~/.local/share/mini-shot/capture-history/` |
 | 截图 | `~/Pictures/screenshots/` |
-| 录制文件 | 系统视频目录中的 `Mark Shot` 文件夹 |
+| 录制文件 | 系统视频目录中的 `Mini Shot` 文件夹 |
 
 Linux 路径遵循 XDG 基础目录变量。在 Windows 上，配置、文字识别模型和推理库保存在
-`%APPDATA%\mark-shot\` 下。
+`%APPDATA%\mini-shot\` 下。

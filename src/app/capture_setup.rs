@@ -95,7 +95,7 @@ pub(super) async fn start_capture(
         overlay.set_composited_background(false);
     }
     let native_scene = compatible
-        && std::env::var_os("MARK_SHOT_CAPTURE_SCENE").is_none_or(|value| value != "0")
+        && std::env::var_os("MINI_SHOT_CAPTURE_SCENE").is_none_or(|value| value != "0")
         && overlay.enable_capture_scene(&mut captures)?;
     log::info!("【截图场景】【能力选择】稀疏前景={native_scene}，原始网格兼容={compatible}");
     // 3. 【截图】【覆盖层显示】原始帧已经进入私有来源后才分配绘制与原生表面，避免两份整屏缓冲叠加缓存写入峰值

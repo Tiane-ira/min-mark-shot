@@ -619,3 +619,80 @@ fn native_navigation_idle_reclamation_keeps_sampled_background_and_pending_pixel
     equal(&actual, &expected);
     assert_eq!(actual.state.dimmed[0].data().len(), 4);
 }
+
+/// 【选区性能】【局部损坏】原生稀疏前景模式下拖拽或调整选区，只提交受影响的局部损坏矩形且像素与整屏渲染一致
+#[test]
+fn selection_drag_in_native_scene_keeps_bounded_damage_and_pixel_parity() {
+    for scale in [1.0, 1.25] {
+        let mut actual = Harness::new(scale, false);
+        let mut expected = Harness::new(scale, false);
+        for harness in [&mut actual, &mut expected] {
+            harness.state.ui_hidden = true;
+            harness.state.selected_tool = Tool::Selection;
+            harness.state.selection.zone = None;
+            harness.state.selection.prev_zone = None;
+            harness.state.region_rendering.native_scene = true;
+            harness.state.region_rendering.baked_background = false;
+            harness.render(1, false);
+        }
+        equal(&actual, &expected);
+
+        let mut dirty_a = 0u32;
+        let mut dirty_e = 0u32;
+        support::pointer(
+            &mut actual.state,
+            (120.0, 90.0),
+            Some((MouseButton::Left, true)),
+            &mut dirty_a,
+        );
+        support::pointer(
+            &mut expected.state,
+            (120.0, 90.0),
+            Some((MouseButton::Left, true)),
+            &mut dirty_e,
+        );
+        actual.render(dirty_a, false);
+        expected.render(dirty_e, false);
+        equal(&actual, &expected);
+
+        for pos in [(220.0, 180.0), (280.0, 230.0)] {
+            dirty_a = 0;
+            dirty_e = 0;
+            support::pointer(&mut actual.state, pos, None, &mut dirty_a);
+            support::pointer(&mut expected.state, pos, None, &mut dirty_e);
+
+            let area = actual
+                .state
+                .monitor_dirty_rect(0)
+                .expect("selection move should produce bounded dirty rect");
+            let frame = super::frame_render::Frame {
+                active_text_id: None,
+                current_color: tiny_skia::Color::BLACK,
+                outline_color: tiny_skia::Color::TRANSPARENT,
+                annotations_hidden: false,
+            };
+            let damage = super::frame_render::render_monitor(
+                &mut actual.state,
+                0,
+                &frame,
+                Some(area),
+                &mut actual.pacing.dimmed_for[0],
+            )
+            .expect("selection drag should produce Some(damage) rather than full-frame redraw");
+            let full_w = actual.state.canvas[0].width();
+            let full_h = actual.state.canvas[0].height();
+            assert!(
+                damage.2 < full_w && damage.3 < full_h,
+                "expected bounded damage smaller than full canvas {full_w}x{full_h}, got {damage:?}"
+            );
+            super::frame_backdrop::stage(&mut actual.state, &mut actual.overlay, 0, Some(damage), false)
+                .unwrap();
+            clear_frame_state(&mut actual.state, &mut dirty_a, &actual.pacing);
+
+            // Force whole-canvas redraw on expected harness for pixel parity check.
+            expected.pacing.owed[0] = Some(super::frame_render::Redraw::Whole);
+            expected.render(dirty_e, false);
+            equal(&actual, &expected);
+        }
+    }
+}

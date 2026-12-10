@@ -1,6 +1,6 @@
 //! 【字体弹层测试】【列表状态】覆盖过滤、可见字体缓存与独立绘制，真实系统对照按显式环境开关执行
 
-use mark_shot::{
+use mini_shot::{
     fonts::font_catalog::{Face, Family, FontCatalog},
     ui::font_panel::{FontPanel, state::Field},
     ui::text_field::CursorInit,
@@ -51,7 +51,7 @@ fn search_preserves_panel_size_and_limits_visible_rows() {
 #[test]
 fn preview_replaces_visible_font_cache_instead_of_retaining_all_pages() {
     let catalog = catalog(200);
-    let mut preview = mark_shot::ui::font_panel::preview::Preview::default();
+    let mut preview = mini_shot::ui::font_panel::preview::Preview::default();
     preview.prepare(&catalog, &[0, 1, 2]);
     assert_eq!(preview.key, vec![0, 1, 2]);
     for page in 1..20 {
@@ -63,16 +63,16 @@ fn preview_replaces_visible_font_cache_instead_of_retaining_all_pages() {
     assert!(preview.key.is_empty());
 }
 
-/// 【字体弹层测试】【实际绘制】按 MARK_SHOT_PROPERTY_RENDER_DIR 保存真实系统目录和两类面板，输出作为原版对照证据
+/// 【字体弹层测试】【实际绘制】按 MINI_SHOT_PROPERTY_RENDER_DIR 保存真实系统目录和两类面板，输出作为原版对照证据
 #[test]
 #[ignore = "requires explicit system-font render directory"]
 fn actual_system_font_panels() {
-    use mark_shot::{
+    use mini_shot::{
         renderer::Painter,
         ui::{icons, settings_panel::SettingsPanel, text_properties::layout::TextLayout, toolbar},
     };
     let root = std::path::PathBuf::from(
-        std::env::var("MARK_SHOT_PROPERTY_RENDER_DIR").expect("render directory"),
+        std::env::var("MINI_SHOT_PROPERTY_RENDER_DIR").expect("render directory"),
     );
     std::fs::create_dir_all(&root).unwrap();
     let cache = icons::EXTRA_ICONS
@@ -85,14 +85,14 @@ fn actual_system_font_panels() {
             )
         })
         .collect();
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let mut swash = cosmic_text::SwashCache::new();
     let mut panel = SettingsPanel::new();
     panel.text_layout = Some(TextLayout::new(30.0, 11.0, 22.0, false));
     panel.size = (438.0, 44.0);
     panel.visible = true;
     let mut image = tiny_skia::Pixmap::new(438, 44).unwrap();
-    mark_shot::ui::settings_panel::draw_settings_panel(
+    mini_shot::ui::settings_panel::draw_settings_panel(
         &mut Painter::new(&mut image)
             .with_text(&mut fonts, &mut swash)
             .with_icons(&cache),
@@ -120,7 +120,7 @@ fn actual_system_font_panels() {
     )
     .unwrap();
     let mut image = tiny_skia::Pixmap::new(360, 360).unwrap();
-    mark_shot::ui::font_panel::draw::draw(
+    mini_shot::ui::font_panel::draw::draw(
         &mut Painter::new(&mut image)
             .with_text(&mut fonts, &mut swash)
             .with_icons(&cache),

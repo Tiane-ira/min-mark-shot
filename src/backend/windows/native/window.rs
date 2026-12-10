@@ -51,8 +51,8 @@ pub enum Cursor {
 }
 
 const CLASS: &[u16] = &[
-    77, 97, 114, 107, 83, 104, 111, 116, 46, 78, 97, 116, 105, 118, 101, 83, 117, 114, 102, 97, 99,
-    101, 46, 86, 49, 0,
+    77, 105, 110, 105, 83, 104, 111, 116, 46, 78, 97, 116, 105, 118, 101, 83, 117, 114, 102, 97,
+    99, 101, 46, 86, 49, 0,
 ];
 
 /// 【Windows窗口】【类型登记】无参数，在进程中登记唯一原生表面类型，返回系统结果，不创建窗口
@@ -573,7 +573,7 @@ mod tests {
     #[ignore = "requires the private Windows test runtime"]
     fn native_window_presents_exact_pixels_and_collects_owned_character_events() {
         assert_eq!(
-            std::env::var("MARK_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
+            std::env::var("MINI_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
             Ok("1")
         );
         let bounds = Bounds {
@@ -585,7 +585,7 @@ mod tests {
         let queue = EventQueue::default();
         let mut window = Window::new(
             Options {
-                title: "Mark Shot native surface test".into(),
+                title: "Mini Shot native surface test".into(),
                 bounds,
                 minimum: (1, 1),
                 topmost: true,

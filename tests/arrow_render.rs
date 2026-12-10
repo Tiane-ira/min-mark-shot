@@ -1,10 +1,10 @@
 //! 【箭头测试】【组合绘制】验证四种头部、三种线型、曲线、透明度、原图比例和固定像素分块
 
-use mark_shot::features::{
+use mini_shot::features::{
     arrow::{ArrowStyle, draw, metrics},
     line::{LineSkeleton, LineStyle, geometry},
 };
-use mark_shot::renderer::Painter;
+use mini_shot::renderer::Painter;
 use tiny_skia::{Color, IntRect, Pixmap};
 
 /// 【箭头测试】【参考骨架】返回原版箭头绘制测试中的直线或单控制点曲线
@@ -201,7 +201,7 @@ fn coordinate_and_device_scaling_match_with_equivalent_window_units() {
             );
             draw::draw(
                 &mut Painter::new(&mut original).with_window_units(
-                    mark_shot::features::annotation_style::window::WindowUnits::new(2.0),
+                    mini_shot::features::annotation_style::window::WindowUnits::new(2.0),
                 ),
                 &line.scaled(2.0),
                 style,
@@ -326,7 +326,7 @@ fn solid_fletched_arrow_keeps_a_rounded_tail() {
 fn arrow_shadow_is_offset_below_the_body() {
     let line = LineSkeleton::new((60.0, 100.0), (460.0, 100.0)).unwrap();
     let color = Color::from_rgba8(255, 30, 20, 255);
-    let shadow = mark_shot::renderer::shadow_color_for(color);
+    let shadow = mini_shot::renderer::shadow_color_for(color);
     let mut image = Pixmap::new(520, 200).unwrap();
     draw::draw(
         &mut Painter::new(&mut image),
@@ -337,7 +337,7 @@ fn arrow_shadow_is_offset_below_the_body() {
         color,
         shadow,
     );
-    let [_, dy] = mark_shot::config::get().annotations.shadow.offset;
+    let [_, dy] = mini_shot::config::get().annotations.shadow.offset;
     assert!(dy > 0.0);
     let x = (line.start.0 + line.end.0) as u32 / 2;
     let below = image
@@ -351,7 +351,7 @@ fn arrow_shadow_is_offset_below_the_body() {
         (body.red(), body.green(), body.blue(), body.alpha()),
         (255, 30, 20, 255)
     );
-    let blur = mark_shot::config::get().annotations.shadow.blur;
+    let blur = mini_shot::config::get().annotations.shadow.blur;
     let tail = image
         .pixel(x, (100.0 + 4.0 + dy + blur * 0.5).round() as u32)
         .unwrap()
@@ -392,7 +392,7 @@ fn fractional_scale_shadow_clips_match_within_one_channel_level() {
     line.controls.push((275.25, 289.1));
     let region = IntRect::from_xywh(173, 131, 211, 157).unwrap();
     let color = Color::from_rgba8(200, 40, 70, 160);
-    let shadow = mark_shot::renderer::shadow_color_for(color);
+    let shadow = mini_shot::renderer::shadow_color_for(color);
     for style in [ArrowStyle::Direct, ArrowStyle::Kde, ArrowStyle::Fletched] {
         let mut full = Pixmap::new(720, 440).unwrap();
         draw::draw(

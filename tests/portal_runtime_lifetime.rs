@@ -22,7 +22,7 @@ impl Drop for PrivateBus {
 #[test]
 #[ignore = "run by the private-bus parent test"]
 fn transient_theme_runtime_does_not_poison_portal_connection() {
-    let _ = mark_shot::theme::Mode::System.resolved();
+    let _ = mini_shot::theme::Mode::System.resolved();
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()

@@ -128,7 +128,7 @@ fn common_chrome_rasters_match_production_qt_controls_and_delete_button() {
     use crate::ui::annotation_selection::draw;
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let artifacts = root.join("target/annotation-chrome-render-r1");
-    let save = std::env::var_os("MARK_SHOT_RENDER_SELECTION_CHROME").is_some();
+    let save = std::env::var_os("MINI_SHOT_RENDER_SELECTION_CHROME").is_some();
     if save {
         std::fs::create_dir_all(&artifacts).unwrap();
     }

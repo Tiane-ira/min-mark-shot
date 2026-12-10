@@ -4,10 +4,10 @@ use super::*;
 
 /// 【共享缓冲测试】【局部与回收】无参数，使用真实共享池验证范围外像素、活动来源只读及回收后完整重建
 #[test]
-#[ignore = "requires MARK_SHOT_TEST_WAYLAND_DISPLAY on an isolated compositor"]
+#[ignore = "requires MINI_SHOT_TEST_WAYLAND_DISPLAY on an isolated compositor"]
 fn partial_copy_preserves_active_source_and_rebuilds_reclaimed_spare() {
     let display =
-        std::env::var("MARK_SHOT_TEST_WAYLAND_DISPLAY").expect("private display required");
+        std::env::var("MINI_SHOT_TEST_WAYLAND_DISPLAY").expect("private display required");
     assert_eq!(std::env::var("WAYLAND_DISPLAY").unwrap(), display);
     let connection = wayland_client::Connection::connect_to_env().unwrap();
     let mut runtime =

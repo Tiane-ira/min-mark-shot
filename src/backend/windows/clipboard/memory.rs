@@ -41,7 +41,7 @@ impl Opened {
     pub(super) fn write() -> io::Result<Self> {
         let window = native::Window::new(
             native::WindowOptions {
-                title: "Mark Shot clipboard owner".into(),
+                title: "Mini Shot clipboard owner".into(),
                 bounds: native::Bounds {
                     left: 0,
                     top: 0,

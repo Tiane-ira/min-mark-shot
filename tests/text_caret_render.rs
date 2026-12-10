@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use cosmic_text::{Action, Edit, Motion, Selection, SwashCache};
-use mark_shot::{
+use mini_shot::{
     features::text::TextAppearance,
     tools::text::{ensure_text_editor, render_text_annotation, update_text_bbox_inline},
     types::{Annotation, AnnotationShape},
@@ -40,7 +40,7 @@ fn annotation(content: &str, alpha: u8) -> Annotation {
 /// 【文字光标测试】【空文档绘制】按 alpha 生成真实编辑像素，返回非透明像素；空文档没有字形或背景
 fn empty_pixels(alpha: u8) -> Vec<tiny_skia::PremultipliedColorU8> {
     let mut ann = annotation("", alpha);
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let mut editors = HashMap::new();
     let editor = ensure_text_editor(&ann, &mut editors, &mut fonts);
     update_text_bbox_inline(&mut ann, editor, &mut fonts);
@@ -89,7 +89,7 @@ fn annotation_caret_preserves_text_alpha() {
 #[test]
 fn selected_text_keeps_the_insertion_caret() {
     let mut ann = annotation(" ", 255);
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let mut editors = HashMap::new();
     let editor = ensure_text_editor(&ann, &mut editors, &mut fonts);
     update_text_bbox_inline(&mut ann, editor, &mut fonts);

@@ -34,7 +34,7 @@ fn existing_state_directory_remains_authoritative() {
     let local = PathBuf::from("local");
     assert_eq!(
         storage::select(Some(state.clone()), Some(local)),
-        Some(state.join("mark-shot/tools.toml"))
+        Some(state.join("mini-shot/tools.toml"))
     );
     assert_eq!(storage::select(None, None), None);
 }

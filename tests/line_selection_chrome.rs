@@ -2,12 +2,12 @@
 
 use std::collections::HashMap;
 
-use mark_shot::features::{
+use mini_shot::features::{
     arrow::ArrowStyle,
     line::{LineSkeleton, LineStyle},
 };
-use mark_shot::renderer::{Painter, draw_annotation};
-use mark_shot::types::{Annotation, AnnotationShape};
+use mini_shot::renderer::{Painter, draw_annotation};
+use mini_shot::types::{Annotation, AnnotationShape};
 use tiny_skia::{Color, Pixmap, Rect};
 
 /// 【控制框测试】【标注构造】按 head、width 创建带外部控制点的箭头 annotation，返回完整边界
@@ -86,7 +86,7 @@ fn all_visible_selection_pixels_are_inside_the_declared_editing_damage() {
 #[test]
 fn painted_frame_corners_match_the_skeleton_hit_targets() {
     let annotation = annotation(ArrowStyle::Fletched, 3.0);
-    let frame = mark_shot::features::annotation_selection::chrome::bounds(&annotation).unwrap();
+    let frame = mini_shot::features::annotation_selection::chrome::bounds(&annotation).unwrap();
     let image = chrome(&annotation, 1.0);
     for (x, y) in [
         (frame.left(), frame.top()),

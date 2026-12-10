@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Mini Shot
+GenericName=Screenshot Tool
+Comment=Lightweight native screenshot and annotation tool
+Exec=mini-shot
+Icon=mini-shot
+Terminal=false
+Categories=Utility;Graphics;
+StartupNotify=false
+StartupWMClass=mini-shot
+Keywords=screenshot;capture;annotation;pin;

@@ -90,30 +90,6 @@ pub(crate) fn draw(canvas: &mut Pixmap, scale: f32) {
     }
 }
 
-/// 【窗口外观】【直角细边】为非分层系统窗口按 canvas 与 scale 绘制贴合边缘的矩形细边框，避免内缩圆角露出底色直角
-pub(crate) fn draw_rectangular(canvas: &mut Pixmap, scale: f32) {
-    let scale = scale.max(0.1);
-    let width = canvas.width() as f32 / scale;
-    let height = canvas.height() as f32 / scale;
-    let Some(bounds) = Rect::from_xywh(
-        STROKE_INSET,
-        STROKE_INSET,
-        width - STROKE_INSET * 2.0,
-        height - STROKE_INSET * 2.0,
-    ) else {
-        return;
-    };
-    let mut painter = Painter::new(canvas).with_scale(scale);
-    painter.stroke_path(
-        &PathBuilder::from_rect(bounds),
-        border_color(),
-        &Stroke {
-            width: 1.0,
-            ..Default::default()
-        },
-    );
-}
-
 /// 【窗口外观】【圆角外角裁切】在支持逐像素透明度的独立窗口表面擦除圆角外侧直角像素并重绘抗锯齿细边框，无返回值
 pub(crate) fn clip_rounded_surface(canvas: &mut Pixmap, scale: f32) {
     let scale = scale.max(0.1);

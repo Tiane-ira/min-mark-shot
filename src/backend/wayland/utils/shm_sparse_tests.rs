@@ -5,7 +5,7 @@ use super::*;
 /// 【共享前景测试】【原生介质】创建与Wayland槽位相同的匿名共享内存，返回文件，不依赖临时目录文件系统的打洞支持
 fn shared_file() -> std::fs::File {
     nix::sys::memfd::memfd_create(
-        c"mark-shot-shm-test",
+        c"mini-shot-shm-test",
         nix::sys::memfd::MFdFlags::MFD_CLOEXEC,
     )
     .unwrap()

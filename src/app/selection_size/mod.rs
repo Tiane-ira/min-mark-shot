@@ -23,6 +23,7 @@ pub(crate) struct State {
     clipboard: field_clipboard::Clipboard,
     pub(in crate::app) clicks: field_clicks::Clicks,
     pub(in crate::app) input_layout: Option<input_method::Layout>,
+    pub(in crate::app) language: Option<crate::ui::language::Language>,
 }
 
 impl State {

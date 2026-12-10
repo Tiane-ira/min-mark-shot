@@ -12,13 +12,18 @@ use wayland_client::{
 use wayland_protocols::wp::cursor_shape::v1::client::wp_cursor_shape_device_v1::Shape;
 
 use super::surface::SurfaceId;
-use super::{KeyInput, WindowCursor, WindowEvent, runtime::NativeWindow};
+use super::{KeyInput, WindowContent, WindowCursor, WindowEvent, runtime::NativeWindow};
 use crate::{backend::wayland::keysym, keys::Mods};
 
 impl NativeWindow {
     /// 【原生窗口】【按键转换】将 event 的键名、文字与修饰键发送给内容；不替内容执行快捷键
     fn key_event(&mut self, event: KeyEvent) {
-        if self.theme_key(keysym::chord(event.keysym, event.raw_code, self.modifiers)) {
+        let capturing = self
+            .keyboard_surface
+            .and_then(|id| self.content_for(id))
+            .is_some_and(WindowContent::capturing_keys);
+        if !capturing && self.theme_key(keysym::chord(event.keysym, event.raw_code, self.modifiers))
+        {
             return;
         }
         if self.popup_key(&event) {

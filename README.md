@@ -1,16 +1,16 @@
 <div align="center">
-  <img src="assets/hicolor/scalable/apps/mark-shot.svg" alt="Mark Shot logo" width="112" />
-  <h1>Mark Shot</h1>
+  <img src="assets/hicolor/scalable/apps/mini-shot.svg" alt="Mini Shot logo" width="112" />
+  <h1>Mini Shot</h1>
   <p>Native screenshot, annotation and screen recording for Linux and Windows.</p>
   <p><strong>English</strong> | <a href="README.zh-CN.md">简体中文</a></p>
   <p>
-    <a href="https://mark-shot.github.io/">
+    <a href="https://mini-shot.github.io/">
       <img src="https://img.shields.io/badge/website-mark--shot.github.io-0d9488?labelColor=4a5054&style=flat-square" alt="Website" />
     </a>
-    <a href="https://github.com/jswysnemc/mark-shot/releases">
-      <img src="https://img.shields.io/github/v/release/jswysnemc/mark-shot?color=6da0f2&labelColor=4a5054&label=release&style=flat-square&logo=github" alt="Release" />
+    <a href="https://github.com/jswysnemc/mini-shot/releases">
+      <img src="https://img.shields.io/github/v/release/jswysnemc/mini-shot?color=6da0f2&labelColor=4a5054&label=release&style=flat-square&logo=github" alt="Release" />
     </a>
-    <a href="https://gitter.im/mark-shot/community">
+    <a href="https://gitter.im/mini-shot/community">
       <img src="https://img.shields.io/badge/gitter-join%20chat-46bc99?labelColor=4a5054&style=flat-square&logo=gitter" alt="Gitter" />
     </a>
     <img src="https://img.shields.io/badge/language-Rust-dfb56c?labelColor=4a5054&style=flat-square&logo=rust" alt="Language: Rust" />
@@ -20,13 +20,13 @@
   </p>
 </div>
 
-Mark Shot freezes the screen, lets you select a region, annotate it, and then copy, save, pin,
+Mini Shot freezes the screen, lets you select a region, annotate it, and then copy, save, pin,
 recognize, translate or upload the result. It is written in Rust and draws its own interface in
 software, so it does not depend on Qt, GTK or a web view.
 
 > **Status.** `main` contains the native Rust rewrite.
 > The earlier 0.1.x Qt implementation is preserved on the
-> [`qt-old`](https://github.com/jswysnemc/mark-shot/tree/qt-old) branch.
+> [`qt-old`](https://github.com/jswysnemc/mini-shot/tree/qt-old) branch.
 > Linux on Wayland and X11 is the primary target. The Windows build runs, but
 > has not been fully verified on real Windows machines yet.
 
@@ -57,7 +57,7 @@ Details and known limits are in [Platform support](docs/platform-support.md).
 
 On GNOME Wayland, install the optional extension from this checkout with
 `bash scripts/install-gnome-pin-extension.sh`, log out and back in, then run
-`gnome-extensions enable mark-shot-pin@jswysnemc`. It raises `mark-shot-pin` windows
+`gnome-extensions enable mini-shot-pin@jswysnemc`. It raises `mini-shot-pin` windows
 once when they appear and lets single-monitor capture (`--monitor`) pick the monitor under
 the pointer on multi-monitor setups. You can turn off Always on Top in GNOME's window menu
 afterward; exclusive fullscreen windows may still cover pins. Other Wayland compositors need
@@ -69,40 +69,40 @@ afterward; exclusive fullscreen windows may still cover pins. Other Wayland comp
 
 #### Arch Linux (AUR)
 
-Mark Shot is available in the Arch User Repository (AUR) as `mark-shot-bin` (prebuilt binary, recommended) and `mark-shot` (built from source) as mutually exclusive options:
+Mini Shot is available in the Arch User Repository (AUR) as `mini-shot-bin` (prebuilt binary, recommended) and `mini-shot` (built from source) as mutually exclusive options:
 
 ```sh
 # Option A (recommended): install prebuilt binary
-yay -S mark-shot-bin
+yay -S mini-shot-bin
 # or with paru
-paru -S mark-shot-bin
+paru -S mini-shot-bin
 ```
 
 To build locally from source instead:
 
 ```sh
 # Option B (alternative): build from source via AUR
-yay -S mark-shot
+yay -S mini-shot
 ```
 
-Note: Stable releases sync `mark-shot` and `mark-shot-bin` to the AUR automatically after GitHub Releases publication. You can verify the available version with `yay -Si mark-shot-bin`, or download `mark-shot-bin-*.pkg.tar.zst` directly from GitHub Releases and install with `sudo pacman -U`.
+Note: Stable releases sync `mini-shot` and `mini-shot-bin` to the AUR automatically after GitHub Releases publication. You can verify the available version with `yay -Si mini-shot-bin`, or download `mini-shot-bin-*.pkg.tar.zst` directly from GitHub Releases and install with `sudo pacman -U`.
 
 #### Debian / Ubuntu
 
-Download the `.deb` package matching your distribution version and architecture from [Releases](https://github.com/jswysnemc/mark-shot/releases). For example, on Ubuntu 24.04 (x86_64):
+Download the `.deb` package matching your distribution version and architecture from [Releases](https://github.com/jswysnemc/mini-shot/releases). For example, on Ubuntu 24.04 (x86_64):
 
 ```sh
-sudo apt install ./mark-shot_0.2.8-1_amd64.ubuntu24.04.deb
+sudo apt install ./mini-shot_0.2.8-1_amd64.ubuntu24.04.deb
 ```
 
 Replace the filename with the package matching your distribution version and architecture.
 
 #### Fedora 43
 
-RPM packages are currently built for Fedora 43. Download the package for your architecture from [Releases](https://github.com/jswysnemc/mark-shot/releases), then install:
+RPM packages are currently built for Fedora 43. Download the package for your architecture from [Releases](https://github.com/jswysnemc/mini-shot/releases), then install:
 
 ```sh
-sudo dnf install ./mark-shot-0.2.8-1.fc43.x86_64.rpm
+sudo dnf install ./mini-shot-0.2.8-1.fc43.x86_64.rpm
 ```
 
 Replace the filename with the package matching your architecture.
@@ -112,7 +112,7 @@ Replace the filename with the package matching your architecture.
 For automatic distribution/architecture detection, SHA-256 verification, installation, updates, and uninstallation on Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jswysnemc/mark-shot/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jswysnemc/mini-shot/main/scripts/install.sh | bash
 ```
 
 #### Nix / NixOS
@@ -120,19 +120,19 @@ curl -fsSL https://raw.githubusercontent.com/jswysnemc/mark-shot/main/scripts/in
 Run directly via Flakes or integrate into your configuration:
 
 ```sh
-nix run github:jswysnemc/mark-shot
+nix run github:jswysnemc/mini-shot
 ```
 
 ### 2. Universal packages and portable archives
 
-- **AppImage**: Download `mark-shot-native-*-linux-x86_64.AppImage`, make it executable, and run:
+- **AppImage**: Download `mini-shot-native-*-linux-x86_64.AppImage`, make it executable, and run:
   ```sh
-  chmod +x mark-shot-native-*-linux-x86_64.AppImage
-  ./mark-shot-native-*-linux-x86_64.AppImage
+  chmod +x mini-shot-native-*-linux-x86_64.AppImage
+  ./mini-shot-native-*-linux-x86_64.AppImage
   ```
-- **Flatpak**: Download the `.flatpak` bundle and install with `flatpak install mark-shot-native-*-linux-x86_64.flatpak`.
-- **Portable archive**: Download the Linux `.tar.gz` or Windows `.zip` archive from [Releases](https://github.com/jswysnemc/mark-shot/releases), extract, and run.
-- **Windows installer**: Download `mark-shot-native-*-windows-x86_64-msvc-setup.exe` and follow the setup wizard.
+- **Flatpak**: Download the `.flatpak` bundle and install with `flatpak install mini-shot-native-*-linux-x86_64.flatpak`.
+- **Portable archive**: Download the Linux `.tar.gz` or Windows `.zip` archive from [Releases](https://github.com/jswysnemc/mini-shot/releases), extract, and run.
+- **Windows installer**: Download `mini-shot-native-*-windows-x86_64-msvc-setup.exe` and follow the setup wizard.
 
 The release page contains a collapsed file list with SHA-256 values. See [Installation](docs/installation.md) for download verification and detailed format specifications.
 
@@ -142,11 +142,11 @@ To build from source, Rust 1.95 or newer is required; `rustup` picks the pinned 
 `rust-toolchain.toml` automatically.
 
 ```sh
-git clone https://github.com/jswysnemc/mark-shot.git
-cd mark-shot
+git clone https://github.com/jswysnemc/mini-shot.git
+cd mini-shot
 bash scripts/packaging/install_dependencies.sh   # Debian, Ubuntu, Fedora or Arch
 cargo build --release --locked
-./target/release/mark-shot --help
+./target/release/mini-shot --help
 ```
 
 Prebuilt packages include the recording media library. Source builds need to build it separately;
@@ -155,18 +155,18 @@ see [Installation](docs/installation.md) for that step and per-distribution depe
 ## Quick start
 
 ```sh
-mark-shot                    # select a region, then annotate it
-mark-shot -r -t c            # drag a region and copy it immediately
-mark-shot -m -f -t s         # save the monitor under the pointer
-mark-shot --scroll           # scrolling screenshot
-mark-shot --ocr              # recognize text in a region
-mark-shot --record           # open the recording controller
-mark-shot --pin-clipboard    # pin the clipboard image, rich text or text; Mark Shot copies keep their device pixel ratio, local images render, network images become placeholders
-mark-shot picture.png        # annotate an existing image
-mark-shot --settings         # open preferences
+mini-shot                    # select a region, then annotate it
+mini-shot -r -t c            # drag a region and copy it immediately
+mini-shot -m -f -t s         # save the monitor under the pointer
+mini-shot --scroll           # scrolling screenshot
+mini-shot --ocr              # recognize text in a region
+mini-shot --record           # open the recording controller
+mini-shot --pin-clipboard    # pin the clipboard image, rich text or text; Mini Shot copies keep their device pixel ratio, local images render, network images become placeholders
+mini-shot picture.png        # annotate an existing image
+mini-shot --settings         # open preferences
 ```
 
-Bind `mark-shot` to a key in your compositor, or enable the built-in global shortcut and tray icon
+Bind `mini-shot` to a key in your compositor, or enable the built-in global shortcut and tray icon
 in the settings window. In the editor, `Enter` finishes, `Ctrl+C` copies, `Ctrl+S` saves, `Ctrl+P`
 pins and `Esc` cancels.
 
@@ -192,14 +192,14 @@ Chinese versions are in [docs/zh-CN](docs/zh-CN/README.md).
 ## Contributing
 
 Bug reports and pull requests are welcome in the
-[issue tracker](https://github.com/jswysnemc/mark-shot/issues). Include the desktop environment,
-the display protocol and the output of `mark-shot --version` in bug reports.
+[issue tracker](https://github.com/jswysnemc/mini-shot/issues). Include the desktop environment,
+the display protocol and the output of `mini-shot --version` in bug reports.
 [Development](docs/development.md) describes the checks a change is expected to pass.
 
 ## Acknowledgments
 
-Thanks to all [contributors](https://github.com/jswysnemc/mark-shot/graphs/contributors) who have
-submitted pull requests to Mark Shot:
+Thanks to all [contributors](https://github.com/jswysnemc/mini-shot/graphs/contributors) who have
+submitted pull requests to Mini Shot:
 
 - **0.2.8:** [@Crescentm](https://github.com/Crescentm) (#242),
   [@Asanilo](https://github.com/Asanilo) (#241),
@@ -239,9 +239,9 @@ submitted pull requests to Mark Shot:
 
 ## License
 
-Mark Shot is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your
+Mini Shot is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your
 option. The native Wayland interface, the capture backends and parts of the editor are based on
 LumineCapture, which uses the same dual license. Bundled fonts are covered by the SIL Open Font
 License ([Inter](assets/fonts/LICENSE-OFL.txt),
-[Mark Shot Numerals](assets/fonts/LICENSE-NUMERALS.txt)); toolbar icons are covered by the
-[MIT license](assets/icons/mark-shot/LICENSE).
+[Mini Shot Numerals](assets/fonts/LICENSE-NUMERALS.txt)); toolbar icons are covered by the
+[MIT license](assets/icons/mini-shot/LICENSE).

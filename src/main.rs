@@ -7,8 +7,8 @@ fn main() {
     if cfg!(target_os = "windows") && arguments.is_empty() {
         arguments.push("--background".into());
     }
-    if let Err(error) = mark_shot::cli::run(arguments) {
-        eprintln!("mark-shot: {error}");
+    if let Err(error) = mini_shot::cli::run(arguments) {
+        eprintln!("mini-shot: {error}");
         std::process::exit(1);
     }
 }

@@ -3,12 +3,12 @@
 #[path = "fixtures/filter_pixels.rs"]
 mod pixels;
 
-use mark_shot::features::filter::{
+use mini_shot::features::filter::{
     FilterMode, RegionFilter,
     raster::{FilterKey, MAX_CACHED_BYTES, Raster},
 };
-use mark_shot::renderer::FrozenImage;
-use mark_shot::features::filter::shot_image_ops::{self as shot_image, ImageView, blur, filters, pixelate};
+use mini_shot::renderer::FrozenImage;
+use mini_shot::features::filter::shot_image_ops::{self as shot_image, ImageView, blur, filters, pixelate};
 use tiny_skia::{Color, IntRect, Pixmap, Rect};
 
 /// 【滤镜测试】【整数格式】把 image 转为 packed ARGB；straight 为真时先反预乘，返回紧凑像素数组
@@ -208,7 +208,7 @@ fn large_regions_skip_whole_image_cache() {
     assert!(key.bytes().unwrap() > MAX_CACHED_BYTES);
     assert!(Raster::new(image, key).is_none());
     let tile =
-        mark_shot::features::filter::raster::render_tile(image, key, key.tiles().next().unwrap())
+        mini_shot::features::filter::raster::render_tile(image, key, key.tiles().next().unwrap())
             .unwrap();
     assert!(tile.pixels.width() <= 514 && tile.pixels.height() <= 514);
 }

@@ -1,6 +1,6 @@
 //! 【选区尺寸测试】【比例弹层】确认真实控件的释放选择和键盘独占规则
 
-use mark_shot::{
+use mini_shot::{
     keys::Key,
     types::MouseButton,
     ui::selection_size::ratio_popup::{Event, Popup},

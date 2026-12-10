@@ -387,7 +387,7 @@ fn production_format_history_matches_actual_qt_states() {
         }
         results.push(json!({"name":name,"states":states}));
     }
-    if let Ok(directory) = std::env::var("MARK_SHOT_FORMAT_ARTIFACTS") {
+    if let Ok(directory) = std::env::var("MINI_SHOT_FORMAT_ARTIFACTS") {
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
             std::path::Path::new(&directory).join("actual-formats.json"),

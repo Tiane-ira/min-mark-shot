@@ -84,11 +84,11 @@ mod tests {
 
     /// 【X11缩放测试】【原生捕获】无参数，在私有服务器设置一百二十 DPI，要求逻辑布局缩放且源像素不缩小，无返回值
     #[test]
-    #[ignore = "requires MARK_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
+    #[ignore = "requires MINI_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
     fn fractional_density_scales_layout_without_resampling_capture() {
         use crate::backend::CaptureMethod;
         use x11rb::wrapper::ConnectionExt;
-        let name = std::env::var("MARK_SHOT_TEST_X11_DISPLAY").unwrap();
+        let name = std::env::var("MINI_SHOT_TEST_X11_DISPLAY").unwrap();
         assert_eq!(std::env::var("DISPLAY").unwrap(), name);
         let original = Display::connect().unwrap();
         let atom = original.atom("RESOURCE_MANAGER").unwrap();

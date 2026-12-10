@@ -1,7 +1,7 @@
 //! 【字段像素测试】【裁切一致】原生候选字段不覆盖相邻控件，分数缩放下局部重绘等于整帧
 
 use cosmic_text::{SwashCache, Weight};
-use mark_shot::{
+use mini_shot::{
     renderer::Painter,
     types::text_input::{Edit, Preedit},
     ui::text_field::{LineEditState, validation::Rule},
@@ -32,7 +32,7 @@ fn field(candidate: bool) -> LineEditState {
 fn render(field: &LineEditState, scale: f32, origin: (f32, f32), dirty: Option<Rect>) -> Pixmap {
     let mut image = Pixmap::new(280, 120).unwrap();
     image.fill(Color::from_rgba8(30, 34, 38, 255));
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let mut cache = SwashCache::new();
     let rect = Rect::from_xywh(34.25, 24.5, 96.0, 28.0).unwrap();
     Painter::new(&mut image)

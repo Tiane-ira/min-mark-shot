@@ -12,6 +12,7 @@ pub enum ToolbarButton {
     Clear,
     Scope,
     Layout,
+    Settings,
     Cancel,
 }
 
@@ -28,6 +29,7 @@ impl ToolbarButton {
             Self::Clear => Some(Action::ClearAnnotations),
             Self::Scope => Some(Action::ToggleScope),
             Self::Layout => Some(Action::ToggleToolbarLayout),
+            Self::Settings => Some(Action::Settings),
         }
     }
 }
@@ -84,5 +86,6 @@ pub const ACTION_ITEMS: &[ToolbarItem] = &[
     I(B::SaveAs),
     I(B::Finish(Finish::Save)),
     S,
+    I(B::Settings),
     I(B::Cancel),
 ];

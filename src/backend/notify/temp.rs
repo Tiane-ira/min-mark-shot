@@ -15,7 +15,7 @@ const BUDGET: u64 = 50 * 1024 * 1024;
 pub fn write(png: &[u8]) -> io::Result<PathBuf> {
     let dir = dirs::runtime_dir()
         .ok_or_else(|| io::Error::other("XDG_RUNTIME_DIR is not set"))?
-        .join("mark-shot")
+        .join("mini-shot")
         .join("previews");
     std::fs::DirBuilder::new()
         .recursive(true)

@@ -1,4 +1,4 @@
-// ~/.config/mark-shot/config.toml, loaded once at startup
+// ~/.config/mini-shot/config.toml, loaded once at startup
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -227,7 +227,7 @@ impl Config {
 
 // ==========================================
 pub const TEMPLATE: &str = include_str!("config/default.toml");
-pub const INITIAL: &str = "# 仅保存用户修改的偏好，未设置的字段继承当前版本默认值\n# 使用 mark-shot --default-config 查看完整配置参考\n";
+pub const INITIAL: &str = "# 仅保存用户修改的偏好，未设置的字段继承当前版本默认值\n# 使用 mini-shot --default-config 查看完整配置参考\n";
 
 static CONFIG: OnceLock<Config> = OnceLock::new();
 static OVERRIDE_PATH: OnceLock<PathBuf> = OnceLock::new();

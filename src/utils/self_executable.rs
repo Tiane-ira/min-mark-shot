@@ -160,10 +160,10 @@ mod tests {
     #[test]
     fn appimage_mount_switches_to_host_bundle_and_strips_ephemeral_lib_dir() {
         let temp = tempfile::tempdir().unwrap();
-        let bundle = temp.path().join("mark-shot.AppImage");
+        let bundle = temp.path().join("mini-shot.AppImage");
         std::fs::write(&bundle, b"#!/bin/sh\n").unwrap();
         let mount = temp.path().join(".mount_mark_1234");
-        let binary = mount.join("usr/lib/mark-shot/mark-shot");
+        let binary = mount.join("usr/lib/mini-shot/mini-shot");
         std::fs::create_dir_all(binary.parent().unwrap()).unwrap();
         std::fs::write(&binary, b"elf").unwrap();
         let custom_lib = temp.path().join("custom-lib");
@@ -171,7 +171,7 @@ mod tests {
 
         let resolved = resolve_from(
             &binary,
-            Some(OsStr::new("mark-shot.AppImage")),
+            Some(OsStr::new("mini-shot.AppImage")),
             Some(mount.as_os_str()),
             Some(temp.path().as_os_str()),
             Some(&ld),
@@ -187,12 +187,12 @@ mod tests {
         );
 
         // 1. 【辅助进程测试】【防误判】系统安装的二进制即使继承外部 AppImage 终端变量，仍必须调用自身路径
-        let system_binary = temp.path().join("usr/bin/mark-shot");
+        let system_binary = temp.path().join("usr/bin/mini-shot");
         std::fs::create_dir_all(system_binary.parent().unwrap()).unwrap();
         std::fs::write(&system_binary, b"elf").unwrap();
         let untouched = resolve_from(
             &system_binary,
-            Some(temp.path().join("mark-shot.AppImage").as_os_str()),
+            Some(temp.path().join("mini-shot.AppImage").as_os_str()),
             Some(mount.as_os_str()),
             None,
             Some(&ld),
@@ -212,7 +212,7 @@ mod tests {
         };
 
         let temp = tempfile::tempdir().unwrap();
-        let bundle = temp.path().join("mark-shot-test.AppImage");
+        let bundle = temp.path().join("mini-shot-test.AppImage");
         std::fs::write(
             &bundle,
             "#!/bin/sh\nprintf '\\n'\nread line\nprintf '%s|%s|%s\\n' \"${APPDIR:-}\" \"${LD_LIBRARY_PATH:-}\" \"$line\"\n",
@@ -221,7 +221,7 @@ mod tests {
         std::fs::set_permissions(&bundle, std::fs::Permissions::from_mode(0o755)).unwrap();
 
         let mount = temp.path().join(".mount_mark_ephemeral");
-        let binary = mount.join("usr/lib/mark-shot/mark-shot");
+        let binary = mount.join("usr/lib/mini-shot/mini-shot");
         std::fs::create_dir_all(binary.parent().unwrap()).unwrap();
         std::fs::write(&binary, b"ephemeral").unwrap();
 

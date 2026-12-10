@@ -1,6 +1,6 @@
 //! 【线条测试】【平滑骨架】验证原版点序、二次曲线、多点路由、弧长和有限输入
 
-use mark_shot::features::line::{
+use mini_shot::features::line::{
     LineSkeleton, LineStyle, MAX_CONTROLS, geometry,
     polyline::{Polyline, distance},
 };

@@ -45,7 +45,7 @@ pub(crate) use input::text_reedit;
 
 use crate::backend::ScreenOverlay;
 use crate::backend::{FRAME_FALLBACK, initialize_overlay};
-use crate::editor::dirty::{apply_damage_rects, is_dirty, mark_all_dirty, mark_dirty};
+use crate::editor::dirty::{apply_damage_rects, is_dirty, mark_all_dirty};
 use crate::editor::{EditorState, Layers, TextState};
 use crate::profiler::Profiler;
 use crate::renderer;
@@ -160,6 +160,7 @@ async fn make_screenshot(
     prof.dump();
 
     let _exit = run_overlay(&mut editor_state, &mut overlay)?;
+    let open_settings = editor_state.open_settings;
     // (saving what user chose)
     crate::editor::saved::save(
         &editor_state.tool_settings,
@@ -170,6 +171,9 @@ async fn make_screenshot(
 
     let result = finish::finish_capture(&mut editor_state).await;
     overlay.finish_clipboard()?;
+    if open_settings && let Err(error) = crate::utils::spawn_self(&["--settings"], &[]) {
+        log::error!("【截图】【打开设置】{error}");
+    }
     result
 }
 

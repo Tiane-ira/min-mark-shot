@@ -33,7 +33,7 @@ fn notify(window: HWND, state: &State, operation: u32) -> bool {
     data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     data.uCallbackMessage = CALLBACK;
     data.hIcon = state.icon;
-    for (target, value) in data.szTip.iter_mut().zip(wide("Mark Shot")) {
+    for (target, value) in data.szTip.iter_mut().zip(wide("Mini Shot")) {
         *target = value;
     }
     unsafe { Shell_NotifyIconW(operation, &data) != 0 }
@@ -95,7 +95,7 @@ pub(super) async fn run(
     let reporter = reporter.clone();
     native_thread::run(cancelled, move |ready| unsafe {
         let instance = GetModuleHandleW(std::ptr::null());
-        let class = wide("MarkShotDesktopTray");
+        let class = wide("MiniShotDesktopTray");
         let definition = WNDCLASSW {
             lpfnWndProc: Some(procedure),
             hInstance: instance,
@@ -131,7 +131,7 @@ pub(super) async fn run(
         let window = CreateWindowExW(
             0,
             class.as_ptr(),
-            wide("Mark Shot").as_ptr(),
+            wide("Mini Shot").as_ptr(),
             0,
             0,
             0,

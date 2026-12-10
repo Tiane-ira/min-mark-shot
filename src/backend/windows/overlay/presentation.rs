@@ -67,6 +67,7 @@ impl ScreenOverlay for Overlay {
     /// 【Windows覆盖层】【线程内创建】按targets创建隐藏全屏窗口，返回结果；像素交付前不显示
     fn present(&mut self, targets: &[usize]) -> crate::AppResult {
         self.popup = None;
+        self.last_cursor = None;
         self.surfaces.clear();
         for &index in targets {
             let output = self
@@ -76,7 +77,7 @@ impl ScreenOverlay for Overlay {
             let bounds = output.native.bounds;
             let window = native::Window::new(
                 native::WindowOptions {
-                    title: "Mark Shot".into(),
+                    title: "Mini Shot".into(),
                     bounds,
                     minimum: (1, 1),
                     topmost: true,
@@ -225,6 +226,9 @@ impl ScreenOverlay for Overlay {
     }
     /// 【Windows覆盖层】【光标同步】按icon更新全部表面指针，无返回值，加载失败记录系统错误
     fn set_cursor(&mut self, icon: CursorIcon) {
+        if self.last_cursor == Some(icon) {
+            return;
+        }
         let cursor = match icon {
             CursorIcon::Default => native::Cursor::Default,
             CursorIcon::Crosshair => native::Cursor::Crosshair,
@@ -242,6 +246,7 @@ impl ScreenOverlay for Overlay {
                 log::error!("【Windows覆盖层】【光标同步】{error}");
             }
         }
+        self.last_cursor = Some(icon);
     }
     /// 【Windows覆盖层】【冻结移除】按monitor_idx隐藏对应窗口，返回系统表面查询结果，原图来源仍由编辑器保存
     fn clear_background(&mut self, monitor_idx: usize) -> crate::AppResult {
@@ -271,6 +276,7 @@ impl ScreenOverlay for Overlay {
     /// 【Windows覆盖层】【首帧恢复】无参数，等待共享业务重新提交全部像素，返回结果，避免显示暂停前缓存
     fn resume(&mut self) -> crate::AppResult {
         self.last_present.fill(None);
+        self.last_cursor = None;
         Ok(())
     }
     /// 【Windows覆盖层】【正文同步】按snapshot同步原生输入法目标和光标，空值取消旧候选，返回系统结果
@@ -306,7 +312,7 @@ impl ScreenOverlay for Overlay {
             let owner = parent.handle();
             let window = native::Window::new(
                 native::WindowOptions {
-                    title: "Mark Shot menu".into(),
+                    title: "Mini Shot menu".into(),
                     bounds: native::Bounds {
                         left: bounds.left + (frame.anchor.0 * frame.scale).round() as i32,
                         top: bounds.top + (frame.anchor.1 * frame.scale).round() as i32,

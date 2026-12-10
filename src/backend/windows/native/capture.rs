@@ -151,7 +151,7 @@ mod tests {
     #[ignore = "requires the private Windows test runtime"]
     fn native_screen_capture_preserves_region_origin_rows_and_exact_pixels() {
         assert_eq!(
-            std::env::var("MARK_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
+            std::env::var("MINI_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
             Ok("1")
         );
         let displays = super::super::monitors().unwrap();

@@ -41,7 +41,7 @@ impl EditorState {
         }
         let mut dirty = None;
         let border_width = crate::config::get().selection.border_width;
-        let selection_pad = (border_width * 2.0 + 4.0).max(8.0);
+        let selection_pad = (border_width * 2.0 + 10.0).max(12.0);
 
         let local_sel = self
             .selection

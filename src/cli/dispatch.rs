@@ -23,7 +23,7 @@ fn execute(values: impl IntoIterator<Item = OsString>) -> AppResult {
             return Ok(());
         }
         Command::Version => {
-            println!("mark-shot {}", env!("CARGO_PKG_VERSION"));
+            println!("mini-shot {}", env!("CARGO_PKG_VERSION"));
             return Ok(());
         }
         Command::DefaultConfig => {
@@ -109,6 +109,7 @@ fn execute(values: impl IntoIterator<Item = OsString>) -> AppResult {
         }
         Command::PinClipboard => return super::pin_clipboard::run(),
         Command::ListDisplays => return super::headless::list_displays(),
+        Command::Settings => return crate::features::settings::run(),
         _ => {}
     }
 
@@ -126,7 +127,7 @@ fn execute(values: impl IntoIterator<Item = OsString>) -> AppResult {
                     .map_err(|error| format!("cannot connect to Wayland: {error}"))?;
                 let result = super::single_instance::run(connection, launch).await;
                 if let Err(error) = &result {
-                    log::error!("【MarkShot】【截图】截图会话失败: {error}");
+                    log::error!("【MiniShot】【截图】截图会话失败: {error}");
                     crate::backend::notify::send(crate::backend::notify::Notice::Failed(
                         error.to_string(),
                     ))

@@ -25,7 +25,7 @@ pub fn use_x11_for_copy() -> crate::AppResult<bool> {
     match wayland_controlled()? {
         None => Ok(true),
         Some(true) => Ok(false),
-        Some(false) => Err("this Wayland compositor has no data-control clipboard; copy from a focused Mark Shot window using the core Wayland clipboard protocol".into()),
+        Some(false) => Err("this Wayland compositor has no data-control clipboard; copy from a focused Mini Shot window using the core Wayland clipboard protocol".into()),
     }
 }
 

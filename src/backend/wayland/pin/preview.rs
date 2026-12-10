@@ -65,7 +65,7 @@ impl Pin {
                 qh,
                 self.compositor.create_surface(qh),
                 Layer::Top,
-                Some("mark-shot-pin-preview"),
+                Some("mini-shot-pin-preview"),
                 Some(output),
             );
             layer.set_anchor(Anchor::TOP | Anchor::LEFT);

@@ -34,7 +34,6 @@ pub struct TextEditor {
     redo: Vec<HistoryEntry>,
     history_bytes: usize,
     pub(super) size: (f32, f32),
-    pub(super) scroll_layout: super::scrolling::LayoutCache,
     pub(super) input: super::input_method::InputState,
 }
 
@@ -81,7 +80,6 @@ impl TextEditor {
             redo: Vec::new(),
             history_bytes: 0,
             size: (640.0, 360.0),
-            scroll_layout: Default::default(),
             input: super::input_method::InputState::default(),
         }
     }

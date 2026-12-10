@@ -42,7 +42,7 @@ pub(super) fn run(
     let core = context
         .connect_fd_rc(fd, None)
         .map_err(|error| format!("cannot connect PipeWire remote: {error}"))?;
-    let stream = pw::stream::StreamRc::new(core.clone(), "mark-shot", properties! {
+    let stream = pw::stream::StreamRc::new(core.clone(), "mini-shot", properties! {
         *pw::keys::MEDIA_TYPE => "Video", *pw::keys::MEDIA_CATEGORY => "Capture", *pw::keys::MEDIA_ROLE => "Screen",
     }).map_err(|error| format!("cannot create PipeWire stream: {error}"))?;
     let pending: Pending = Rc::new(RefCell::new(None));

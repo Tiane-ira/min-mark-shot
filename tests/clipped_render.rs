@@ -1,6 +1,6 @@
 //! 【局部绘制测试】【缓冲范围】全画布损坏复用原缓冲，部分损坏仍隔离动态像素
 
-use mark_shot::renderer::Painter;
+use mini_shot::renderer::Painter;
 use tiny_skia::{Color, Pixmap, Rect};
 
 /// 【局部绘制测试】【整屏复用】完整 dirty 像素范围不再分配第二份画布；覆盖多种 scale 与偏移 origin，无参数、无返回值

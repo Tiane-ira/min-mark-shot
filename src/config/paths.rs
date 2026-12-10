@@ -25,7 +25,7 @@ pub(super) fn select(
         return Some(std::path::absolute(&path).unwrap_or(path));
     }
     let primary = config_home.or_else(|| home.as_ref().map(|home| home.join(".config")))?;
-    let native = primary.join("mark-shot/config.toml");
+    let native = primary.join("mini-shot/config.toml");
     if present(&native) {
         return Some(native);
     }
@@ -33,7 +33,7 @@ pub(super) fn select(
         .into_iter()
         .flatten()
     {
-        let path = directory.join("mark-shot/config.json");
+        let path = directory.join("mini-shot/config.json");
         if present(&path) {
             return Some(path);
         }
@@ -45,7 +45,7 @@ pub(super) fn select(
 pub(super) fn default_path() -> Option<PathBuf> {
     select(
         None,
-        std::env::var("MARK_SHOT_CONFIG_DIR").ok().as_deref(),
+        std::env::var("MINI_SHOT_CONFIG_DIR").ok().as_deref(),
         dirs::config_dir(),
         dirs::home_dir(),
     )

@@ -129,7 +129,7 @@ mod tests {
     /// 【辅助进程测试】【执行错误】不存在的程序必须把 exec 错误返回父进程，不能报告假成功
     #[test]
     fn exec_errors_are_reported() {
-        let error = spawn(Command::new("/does-not-exist/mark-shot-helper"))
+        let error = spawn(Command::new("/does-not-exist/mini-shot-helper"))
             .err()
             .unwrap();
         assert_eq!(error.kind(), io::ErrorKind::NotFound);

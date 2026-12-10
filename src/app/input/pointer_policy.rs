@@ -117,6 +117,7 @@ pub(super) fn toolbar_click(
             button,
             ToolbarButton::Tool(_)
                 | ToolbarButton::Undo
+                | ToolbarButton::Settings
                 | ToolbarButton::Cancel
                 | ToolbarButton::Clear
         )

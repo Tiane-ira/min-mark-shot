@@ -1,6 +1,6 @@
 //! 【贴图测试】【原图与菜单】不连接显示服务器，验证旋转、缩放、透明度和菜单命中边界
 
-use mark_shot::features::pinned_image::{
+use mini_shot::features::pinned_image::{
     menu::{self, PinAction},
     model::PinnedImage,
 };
@@ -55,7 +55,7 @@ fn pin_copy_preserves_the_screenshot_png_color_quantization() {
         "fixtures/qt-export-image/case-17-source.png"
     ))
     .unwrap();
-    let screenshot = mark_shot::utils::encode_png_with_alpha(input);
+    let screenshot = mini_shot::utils::encode_png_with_alpha(input);
     let pinned = PinnedImage::decode(&screenshot, 1.25).unwrap();
     let copied = image::load_from_memory(&pinned.png().unwrap())
         .unwrap()

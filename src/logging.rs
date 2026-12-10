@@ -47,9 +47,9 @@ struct Logger {
     file: Option<Mutex<File>>,
 }
 
-/// Starts logging for this process. `MARK_SHOT_LOG` (error|warn|info|debug|trace)
+/// Starts logging for this process. `MINI_SHOT_LOG` (error|warn|info|debug|trace)
 pub fn init(process: Process) {
-    let asked = std::env::var("MARK_SHOT_LOG")
+    let asked = std::env::var("MINI_SHOT_LOG")
         .ok()
         .and_then(|v| v.trim().parse::<LevelFilter>().ok())
         .or_else(|| {
@@ -84,7 +84,7 @@ pub fn init(process: Process) {
         pid: std::process::id(),
         stderr_level,
         file_level,
-        deps: std::env::var_os("MARK_SHOT_LOG_DEPS").is_some(),
+        deps: std::env::var_os("MINI_SHOT_LOG_DEPS").is_some(),
         file,
     };
 
@@ -108,8 +108,8 @@ pub(crate) fn default_log_file_path() -> Option<PathBuf> {
     Some(
         dirs::state_dir()
             .or_else(dirs::data_local_dir)?
-            .join("mark-shot")
-            .join("mark-shot.log"),
+            .join("mini-shot")
+            .join("mini-shot.log"),
     )
 }
 
@@ -202,7 +202,7 @@ impl Logger {
         let now = chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
         let level = record.level();
         format!(
-            "{now} {level:5} 【MarkShot】【{}】 pid={} {}\n",
+            "{now} {level:5} 【MiniShot】【{}】 pid={} {}\n",
             self.tag,
             self.pid,
             record.args()

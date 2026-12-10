@@ -1,12 +1,12 @@
 use std::ffi::OsString;
 use std::time::Instant;
 
-use mark_shot::cli::arguments::{self, Command, Region};
-use mark_shot::tools::Tool;
-use mark_shot::types::Mode;
+use mini_shot::cli::arguments::{self, Command, Region};
+use mini_shot::tools::Tool;
+use mini_shot::types::Mode;
 
 /// 【命令行测试】【参数构造】把测试字符串转换为系统参数并返回解析结果
-fn parse(values: &[&str]) -> mark_shot::AppResult<arguments::Arguments> {
+fn parse(values: &[&str]) -> mini_shot::AppResult<arguments::Arguments> {
     arguments::parse(values.iter().map(OsString::from), Instant::now())
 }
 

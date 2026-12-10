@@ -150,8 +150,3 @@ pub(crate) fn middle_release(state: &mut EditorState, dirty: &mut u32) {
         execute(state, middle.action, dirty);
     }
 }
-
-/// 【截图输入】【手势取消】按 state 清除焦点中断或按键组合中的候选，不修改选区
-pub(crate) fn cancel(state: &mut EditorState) {
-    state.input.capture_gestures = Gestures::default();
-}

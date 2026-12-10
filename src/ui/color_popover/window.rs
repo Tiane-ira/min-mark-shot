@@ -333,8 +333,8 @@ pub fn dialog(id: u64, color: Rgba, chinese: bool) -> (window::WindowDialog, Com
         window::WindowDialog {
             id,
             spec: WindowSpec {
-                title: "Mark Shot — Color".into(),
-                app_id: "mark-shot-color".into(),
+                title: "Mini Shot — Color".into(),
+                app_id: "mini-shot-color".into(),
                 size: (224, 326),
                 minimum: (224, 326),
             },

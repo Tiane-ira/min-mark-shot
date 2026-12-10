@@ -188,6 +188,8 @@ pub struct EditorState {
     pub save_as_requested: bool,
     /// 【截图另存为】【完成事实】已成功保存的独立目标路径，不触发常规预设输出
     pub saved_as: Option<std::path::PathBuf>,
+    /// 【应用设置】【打开请求】退出截图后启动独立设置窗口
+    pub open_settings: bool,
     /// What to do with the screenshot
     /// in the ui, finish adds it alongside the user chioce
     pub to: crate::types::Outputs,
@@ -289,6 +291,7 @@ impl EditorState {
             finish: None,
             save_as_requested: false,
             saved_as: None,
+            open_settings: false,
             to: crate::config::get().general.to,
             cancel: false,
             ui_hidden: false,

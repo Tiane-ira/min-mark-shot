@@ -27,10 +27,10 @@ fn read(surface: &Surface) -> Vec<u8> {
 
 /// 【X11呈现测试】【损坏与曝光】真实小范围上传必须保留全部其他像素，曝光重绘必须恢复已提交结果
 #[test]
-#[ignore = "requires MARK_SHOT_TEST_X11_DISPLAY on an isolated Xvfb"]
+#[ignore = "requires MINI_SHOT_TEST_X11_DISPLAY on an isolated Xvfb"]
 fn partial_upload_and_exposure_keep_unchanged_pixels() {
     let display_name =
-        std::env::var("MARK_SHOT_TEST_X11_DISPLAY").expect("private display required");
+        std::env::var("MINI_SHOT_TEST_X11_DISPLAY").expect("private display required");
     assert_eq!(std::env::var("DISPLAY").unwrap(), display_name);
     let display = Display::connect().unwrap();
     let mut surface = Surface::new(display, (0, 0), (1024, 700), true).unwrap();

@@ -1,5 +1,6 @@
 //! 【贴图】【剪贴板入口】仅将剪贴板中的图片交接到独立置顶窗口
 
+#[cfg(target_os = "linux")]
 const IMAGE_LIMIT: usize = 64 * 1024 * 1024;
 
 #[cfg(target_os = "windows")]

@@ -7,7 +7,7 @@ can also be edited by hand.
 
 ## Settings window
 
-Open it with `mark-shot --settings`, `Ctrl+,` in the editor, or the settings button on the
+Open it with `mini-shot --settings`, `Ctrl+,` in the editor, or the settings button on the
 toolbar.
 
 Opening settings from the capture editor closes the selection and capture window first.
@@ -36,8 +36,8 @@ file. Comments and unknown keys in the file are preserved.
 
 | Platform | Default path |
 | --- | --- |
-| Linux | `~/.config/mark-shot/config.toml` (follows `XDG_CONFIG_HOME`) |
-| Windows | `%APPDATA%\mark-shot\config.toml` |
+| Linux | `~/.config/mini-shot/config.toml` (follows `XDG_CONFIG_HOME`) |
+| Windows | `%APPDATA%\mini-shot\config.toml` |
 
 `--config FILE` selects another file for one run.
 
@@ -45,11 +45,11 @@ The first start writes only a minimal file. A key that is absent uses the built-
 deleting a key restores its default. Print the complete annotated reference with:
 
 ```sh
-mark-shot --print-default-config
+mini-shot --print-default-config
 ```
 
 If there is no `config.toml` but a `config.json` from the Qt version exists in the same folder,
-Mark Shot reads that file and keeps writing to it in the same format.
+Mini Shot reads that file and keeps writing to it in the same format.
 
 ## Common options
 
@@ -79,7 +79,7 @@ overlay = "auto"     # auto | window | layer
 ```toml
 [capture]
 freeze_scope = "all-screens"     # all-screens | cursor-screen
-hide_own_windows = true          # hide pins and other Mark Shot windows while capturing
+hide_own_windows = true          # hide pins and other Mini Shot windows while capturing
 show_start_bar = true            # false skips the top Select/Fullscreen/Video/GIF mode bar
 show_hints = true                # false hides the bottom-left startup shortcut panel
 kde_kwin_screenshot = true       # false uses the desktop portal on KDE
@@ -119,7 +119,7 @@ border_width = 2.0
 ```
 
 `clipboard_image_scale` controls the size of images pinned from the clipboard. `auto` uses the
-device pixel ratio Mark Shot writes into the PNG when it copies a screenshot. Images without that
+device pixel ratio Mini Shot writes into the PNG when it copies a screenshot. Images without that
 marker, including copied image files, fall back to the display scale; synthesized text and HTML
 keep logical pixels. `system` uses the display scale for every image, while `1.0` treats image
 pixels as logical pixels. Text and HTML pins are rendered at the same display scale under `auto`
@@ -149,19 +149,19 @@ command = ""             # empty uses the built-in HTTP upload
 timeout_ms = 60000
 
 [upload.env]
-MARK_SHOT_UPLOAD_URL = "https://image-host.example/upload"
-MARK_SHOT_UPLOAD_FIELD = "image"
-MARK_SHOT_UPLOAD_API_KEY = "token"
-MARK_SHOT_UPLOAD_AUTH_HEADER = "Authorization"
-MARK_SHOT_UPLOAD_AUTH_SCHEME = "Bearer"
-MARK_SHOT_UPLOAD_URL_PATH = "data.url"
+MINI_SHOT_UPLOAD_URL = "https://image-host.example/upload"
+MINI_SHOT_UPLOAD_FIELD = "image"
+MINI_SHOT_UPLOAD_API_KEY = "token"
+MINI_SHOT_UPLOAD_AUTH_HEADER = "Authorization"
+MINI_SHOT_UPLOAD_AUTH_SCHEME = "Bearer"
+MINI_SHOT_UPLOAD_URL_PATH = "data.url"
 ```
 
-- `MARK_SHOT_UPLOAD_URL_PATH` is the dot-separated path of the image URL in the JSON response.
+- `MINI_SHOT_UPLOAD_URL_PATH` is the dot-separated path of the image URL in the JSON response.
   Without it, `url`, `data.url`, `data.link`, `link` and `image.url` are tried in turn.
-- Keys starting with `MARK_SHOT_UPLOAD_HEADER_` add request headers; keys starting with
-  `MARK_SHOT_UPLOAD_FIELD_` add form fields.
-- With `command` set, Mark Shot runs that command instead. `{image}` is replaced by the path of a
+- Keys starting with `MINI_SHOT_UPLOAD_HEADER_` add request headers; keys starting with
+  `MINI_SHOT_UPLOAD_FIELD_` add form fields.
+- With `command` set, Mini Shot runs that command instead. `{image}` is replaced by the path of a
   temporary PNG, or the path is appended when there is no placeholder. The command prints the URL
   on its first output line, or a JSON object with a `url` field.
 
@@ -205,31 +205,31 @@ in the state folder take precedence.
 
 | Variable | Effect |
 | --- | --- |
-| `MARK_SHOT_LANG` | Interface language; overrides `[ui].language` |
-| `MARK_SHOT_BACKEND` | `auto`, `wayland` or `x11`. Forces the display protocol on Linux |
-| `MARK_SHOT_CAPTURE` | `kde`, `image-copy`, `screencopy` or `portal`. Forces the Wayland capture method |
-| `MARK_SHOT_LOG` | Log level: `error`, `warn`, `info`, `debug` or `trace` |
-| `MARK_SHOT_CONFIG_DIR` | Folder containing a Qt-style `config.json` to use |
-| `MARK_SHOT_OCR_MIRROR` | HTTP/HTTPS GitHub mirror prefix for OCR model downloads; overrides `[ocr].download_mirror`. The inference library uses official PyPI resources |
-| `MARK_SHOT_NIRI_PANEL_EDGE` | Override old niri tiled-window panel reconstruction: `top`, `bottom`, `left`, `right`, or `none` |
-| `MARK_SHOT_NIRI_PANEL_SIZE` | Panel exclusive area in logical pixels, used with the edge override |
-| `MARK_SHOT_MEDIA_LIBRARY` | Absolute path of the recording library, for development builds |
-| `MARK_SHOT_UPLOAD_*` | Upload settings, see above |
+| `MINI_SHOT_LANG` | Interface language; overrides `[ui].language` |
+| `MINI_SHOT_BACKEND` | `auto`, `wayland` or `x11`. Forces the display protocol on Linux |
+| `MINI_SHOT_CAPTURE` | `kde`, `image-copy`, `screencopy` or `portal`. Forces the Wayland capture method |
+| `MINI_SHOT_LOG` | Log level: `error`, `warn`, `info`, `debug` or `trace` |
+| `MINI_SHOT_CONFIG_DIR` | Folder containing a Qt-style `config.json` to use |
+| `MINI_SHOT_OCR_MIRROR` | HTTP/HTTPS GitHub mirror prefix for OCR model downloads; overrides `[ocr].download_mirror`. The inference library uses official PyPI resources |
+| `MINI_SHOT_NIRI_PANEL_EDGE` | Override old niri tiled-window panel reconstruction: `top`, `bottom`, `left`, `right`, or `none` |
+| `MINI_SHOT_NIRI_PANEL_SIZE` | Panel exclusive area in logical pixels, used with the edge override |
+| `MINI_SHOT_MEDIA_LIBRARY` | Absolute path of the recording library, for development builds |
+| `MINI_SHOT_UPLOAD_*` | Upload settings, see above |
 
-A forced backend that cannot connect reports an error; Mark Shot does not silently fall back to
+A forced backend that cannot connect reports an error; Mini Shot does not silently fall back to
 another display server.
 
 ## Data locations
 
 | Data | Linux path |
 | --- | --- |
-| Configuration | `~/.config/mark-shot/` |
-| Last used tool values, log file | `~/.local/state/mark-shot/` |
-| OCR models | `~/.local/share/mark-shot/models/` |
-| OCR inference library | `~/.local/share/mark-shot/runtime/` |
-| Capture history | `~/.local/share/mark-shot/capture-history/` |
+| Configuration | `~/.config/mini-shot/` |
+| Last used tool values, log file | `~/.local/state/mini-shot/` |
+| OCR models | `~/.local/share/mini-shot/models/` |
+| OCR inference library | `~/.local/share/mini-shot/runtime/` |
+| Capture history | `~/.local/share/mini-shot/capture-history/` |
 | Screenshots | `~/Pictures/screenshots/` |
-| Recordings | `Mark Shot` inside the system videos folder |
+| Recordings | `Mini Shot` inside the system videos folder |
 
 The Linux paths follow the XDG base directory variables. On Windows, the configuration, the OCR
-models and the inference library are stored under `%APPDATA%\mark-shot\`.
+models and the inference library are stored under `%APPDATA%\mini-shot\`.

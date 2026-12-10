@@ -130,6 +130,14 @@ fn tooltip_names_use_localization_and_resolved_custom_bindings() {
         tooltip::label(ToolbarButton::Clear, Language::Chinese, &map).as_deref(),
         Some("清除全部标注")
     );
+    assert_eq!(
+        tooltip::label(ToolbarButton::Settings, Language::Chinese, &map).as_deref(),
+        Some("设置 (Ctrl+,)")
+    );
+    assert_eq!(
+        tooltip::label(ToolbarButton::Settings, Language::English, &map).as_deref(),
+        Some("Settings (Ctrl+,)")
+    );
 }
 
 /// 【工具提示】【局部帧恢复】无参数，提示显示和移开后的实际局部帧必须与完整帧逐像素一致

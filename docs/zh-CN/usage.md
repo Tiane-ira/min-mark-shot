@@ -4,7 +4,7 @@
 
 ## 截图流程
 
-运行 `mark-shot` 后，屏幕画面冻结，并显示选区覆盖层。
+运行 `mini-shot` 后，屏幕画面冻结，并显示选区覆盖层。
 
 1. **框选。** 拖动鼠标绘制区域。指针悬停时，程序会高亮其下方的窗口或界面区域；单击即可采用该区域，
    滚动滚轮可以在外层区域和内层区域之间切换。指针旁的放大镜显示像素颜色和坐标。
@@ -24,8 +24,8 @@
 旧版 niri 没有上报平铺窗口的精确坐标时，程序会针对命名空间包含 `bar`、`dock` 或 `panel`
 词段的水平自定义面板，有界推算独占区。明确的 `top`、`bottom` 方向优先；未声明方向的 bar、panel
 按顶部处理，dock 按底部处理。推算与实际面板不符时，可指定边缘和逻辑像素尺寸：
-`env MARK_SHOT_NIRI_PANEL_EDGE=top MARK_SHOT_NIRI_PANEL_SIZE=52 mark-shot`。
-设置 `MARK_SHOT_NIRI_PANEL_EDGE=none` 可关闭推算；新版 niri 上报的精确坐标始终优先。
+`env MINI_SHOT_NIRI_PANEL_EDGE=top MINI_SHOT_NIRI_PANEL_SIZE=52 mini-shot`。
+设置 `MINI_SHOT_NIRI_PANEL_EDGE=none` 可关闭推算；新版 niri 上报的精确坐标始终优先。
 
 ### 完成截图
 
@@ -57,24 +57,24 @@
 
 | 命令 | 行为 |
 | --- | --- |
-| `mark-shot` | 框选区域后进入编辑 |
-| `mark-shot -m` | 只冻结指针所在的显示器 |
-| `mark-shot --all-outputs` | 冻结整个桌面 |
-| `mark-shot --display 名称` | 使用指定的显示器，重复该选项可以指定多个 |
-| `mark-shot --fullscreen` | 打开编辑器并选中整个画面 |
-| `mark-shot -f` | 不打开编辑器，立即截图 |
-| `mark-shot -r` | 拖动选区，松开鼠标后立即完成 |
-| `mark-shot -w` | 截取活动窗口 |
-| `mark-shot -d 3` | 等待三秒后截图，取值 0 到 60，可以使用小数 |
-| `mark-shot picture.png` | 在编辑器中打开图片文件 |
+| `mini-shot` | 框选区域后进入编辑 |
+| `mini-shot -m` | 只冻结指针所在的显示器 |
+| `mini-shot --all-outputs` | 冻结整个桌面 |
+| `mini-shot --display 名称` | 使用指定的显示器，重复该选项可以指定多个 |
+| `mini-shot --fullscreen` | 打开编辑器并选中整个画面 |
+| `mini-shot -f` | 不打开编辑器，立即截图 |
+| `mini-shot -r` | 拖动选区，松开鼠标后立即完成 |
+| `mini-shot -w` | 截取活动窗口 |
+| `mini-shot -d 3` | 等待三秒后截图，取值 0 到 60，可以使用小数 |
+| `mini-shot picture.png` | 在编辑器中打开图片文件 |
 
 未指定范围选项时，程序冻结全部显示器。在 `[capture]` 中设置 `freeze_scope = "cursor-screen"`
 后，默认只冻结指针所在的显示器。
 
 活动窗口截图支持 X11、KDE Wayland、niri 和 Windows。在 niri 上，完成动作必须包含复制，例如
-`mark-shot -w -t c`。`mark-shot --list-displays` 输出各显示器的名称。
+`mini-shot -w -t c`。`mini-shot --list-displays` 输出各显示器的名称。
 
-在 Linux 上，已有截图界面时再次启动 Mark Shot，新请求会转交给正在运行的实例，不会打开第二个覆盖层。
+在 Linux 上，已有截图界面时再次启动 Mini Shot，新请求会转交给正在运行的实例，不会打开第二个覆盖层。
 
 ### 多选区截图
 
@@ -89,21 +89,21 @@
 
 ### 滚动长截图
 
-运行 `mark-shot --scroll`，或在框选区域后按 `Ctrl+Shift+S`。以平稳的速度滚动高亮选区内的内容，
-Mark Shot 持续获取画面并拼接为一张长图，同时在无边框极简控制面板中展示主细节预览、副全景概览以及实时拼接新增像素读数。
+运行 `mini-shot --scroll`，或在框选区域后按 `Ctrl+Shift+S`。以平稳的速度滚动高亮选区内的内容，
+Mini Shot 持续获取画面并拼接为一张长图，同时在无边框极简控制面板中展示主细节预览、副全景概览以及实时拼接新增像素读数。
 固定页头和页尾只保留一次；在固定壁纸、渐变或磨砂模糊背景以及透明/半透明窗口下也可持续对齐并按整行拼接。相邻两帧重叠不足时，界面会提示缓慢回退，以便补充采集。
 
 ## 贴图
 
-在 Wayland 上，从贴图进入编辑时会暂时隐藏来源贴图，在原位置与当前缩放比例下以全屏编辑器和浮动工具栏进行标注；完成编辑会在原位置、原缩放与原显示比例替换贴图，另存为保存副本并保留原贴图，取消则恢复原贴图。在 X11、Windows 上从贴图编辑（同样会暂时隐藏来源贴图），或直接打开图片文件编辑（`mark-shot 文件`）时，使用单行工具栏窗口，右侧提供最小化、最大化和关闭按钮。
+在 Wayland 上，从贴图进入编辑时会暂时隐藏来源贴图，在原位置与当前缩放比例下以全屏编辑器和浮动工具栏进行标注；完成编辑会在原位置、原缩放与原显示比例替换贴图，另存为保存副本并保留原贴图，取消则恢复原贴图。在 X11、Windows 上从贴图编辑（同样会暂时隐藏来源贴图），或直接打开图片文件编辑（`mini-shot 文件`）时，使用单行工具栏窗口，右侧提供最小化、最大化和关闭按钮。
 
 贴图是一个保持在其他窗口上方的小窗口。
 
 | 来源 | 方法 |
 | --- | --- |
 | 编辑器 | 按 `Ctrl+P` 或点击贴图按钮 |
-| 图片文件 | `mark-shot --pin-image 文件` |
-| 剪贴板 | `mark-shot --pin-clipboard`，支持图片、HTML/RTF 富文本和纯文本；本地图片正常渲染，网络图片和无法读取的图片显示为占位框 |
+| 图片文件 | `mini-shot --pin-image 文件` |
+| 剪贴板 | `mini-shot --pin-clipboard`，支持图片、HTML/RTF 富文本和纯文本；本地图片正常渲染，网络图片和无法读取的图片显示为占位框 |
 
 | 操作 | 结果 |
 | --- | --- |
@@ -125,7 +125,7 @@ Mark Shot 持续获取画面并拼接为一张长图，同时在无边框极简�
 包含。正文按最多 720 像素换行，代码块的长行最多保留到 1600 像素，表格使用对齐的列和边框。
 代码编辑器等应用提供的容器背景色会一并保留；脚本和样式不会被执行。
 
-无论显示大小如何，复制和保存始终使用原始像素。Mark Shot 复制出的图片会在 PNG 中保留设备像素比，
+无论显示大小如何，复制和保存始终使用原始像素。Mini Shot 复制出的图片会在 PNG 中保留设备像素比，
 因此在 125% 缩放下截取的图片贴图时保持原尺寸；其他程序的图片（包括复制的图片文件）由
 `[pinned].clipboard_image_scale` 决定使用系统缩放（`auto` 或 `system`）还是逻辑像素（`1.0`）。
 文本和 HTML 贴图也按同一比例渲染，保持清晰。识别文字后，在文字上拖动可以选择文字，
@@ -133,7 +133,7 @@ Mark Shot 持续获取画面并拼接为一张长图，同时在无边框极简�
 
 ## 截图历史
 
-完成的截图会自动记录。运行 `mark-shot --history` 或在编辑器中按 `Ctrl+H` 打开历史窗口。
+完成的截图会自动记录。运行 `mini-shot --history` 或在编辑器中按 `Ctrl+H` 打开历史窗口。
 窗口显示缩略图和预览，并提供复制、贴图、另存为、重新编辑、删除和清空。
 
 默认保留最近 50 张截图，总量不超过 256 MiB，超出时先删除最旧的记录。已取消的截图不会记录。
@@ -142,9 +142,9 @@ Mark Shot 持续获取画面并拼接为一张长图，同时在无边框极简�
 ## 二维码与条形码
 
 ```sh
-mark-shot --scan               # 框选屏幕区域
-mark-shot --scan image.png     # 识别图片文件
-mark-shot --scan-json image.png
+mini-shot --scan               # 框选屏幕区域
+mini-shot --scan image.png     # 识别图片文件
+mini-shot --scan-json image.png
 ```
 
 识别结果显示在独立窗口中，文字可以选择和复制。`--scan-json` 不打开窗口，直接输出由
@@ -164,10 +164,10 @@ mark-shot --scan-json image.png
 `--capture-to` 不显示任何界面，直接截图并输出一份紧凑的 JSON 报告：
 
 ```sh
-mark-shot --capture-to ~/shot.png
-mark-shot --capture-to ~/shots --output-name build-42
-mark-shot --capture-to ~/shot.png --region 100,100,800,600
-mark-shot --capture-to ~/shot.png --display DP-1 --include-cursor
+mini-shot --capture-to ~/shot.png
+mini-shot --capture-to ~/shots --output-name build-42
+mini-shot --capture-to ~/shot.png --region 100,100,800,600
+mini-shot --capture-to ~/shot.png --display DP-1 --include-cursor
 ```
 
 `--region` 使用全局逻辑坐标，格式为 `X,Y,宽,高`。
@@ -175,7 +175,7 @@ mark-shot --capture-to ~/shot.png --display DP-1 --include-cursor
 ## 命令行参考
 
 ```text
-mark-shot [选项] [图片]
+mini-shot [选项] [图片]
 ```
 
 **截图与编辑**

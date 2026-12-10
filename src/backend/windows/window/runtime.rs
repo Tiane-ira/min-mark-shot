@@ -256,6 +256,7 @@ impl Surface {
             return Ok(false);
         };
         if let WindowEvent::Key(input) = &event
+            && !self.content.capturing_keys()
             && super::theme_input::handle(
                 self,
                 input.key.map(|key| crate::keys::Chord {

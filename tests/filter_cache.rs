@@ -1,8 +1,8 @@
 //! 【滤镜测试】【缓存容量】验证存量上限、原图复用和删除释放
 
-use mark_shot::editor::filter_cache::{FilterCache, MAX_CACHE_BYTES};
-use mark_shot::features::filter::{FilterMode, RegionFilter};
-use mark_shot::renderer::FrozenImage;
+use mini_shot::editor::filter_cache::{FilterCache, MAX_CACHE_BYTES};
+use mini_shot::features::filter::{FilterMode, RegionFilter};
+use mini_shot::renderer::FrozenImage;
 use tiny_skia::{Color, Pixmap, Rect};
 
 /// 【滤镜测试】【存量上限】五个四 MiB 区域最多保留四个，最早使用缓存先释放，字节统计保持准确

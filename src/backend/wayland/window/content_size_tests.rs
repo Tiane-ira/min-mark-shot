@@ -96,8 +96,8 @@ impl WindowContent for Parent {
 /// 【模态窗口测试】【窗口规格】按 size 返回私有窗口尺寸和最小尺寸，不连接实际桌面
 fn spec(size: (u32, u32)) -> WindowSpec {
     WindowSpec {
-        title: "Mark Shot size regression".into(),
-        app_id: "mark-shot-size-regression".into(),
+        title: "Mini Shot size regression".into(),
+        app_id: "mini-shot-size-regression".into(),
         size,
         minimum: (100, 100),
     }
@@ -108,7 +108,7 @@ fn spec(size: (u32, u32)) -> WindowSpec {
 #[ignore = "requires a private Wayland compositor"]
 fn modal_content_resizes_the_native_surface_on_expansion_and_collapse() {
     assert_eq!(
-        std::env::var("MARK_SHOT_PRIVATE_WAYLAND_TEST").as_deref(),
+        std::env::var("MINI_SHOT_PRIVATE_WAYLAND_TEST").as_deref(),
         Ok("1")
     );
     let frames = Frames::default();

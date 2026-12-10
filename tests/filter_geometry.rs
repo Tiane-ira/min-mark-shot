@@ -1,9 +1,9 @@
 //! 【滤镜测试】【几何与参数】覆盖原版模式、原图强度和分数缩放坐标
 
-use mark_shot::features::filter::{
+use mini_shot::features::filter::{
     FilterMode, RegionFilter, STRENGTH, clamped_strength, geometry::PixelGrid,
 };
-use mark_shot::renderer::FrozenImage;
+use mini_shot::renderer::FrozenImage;
 use tiny_skia::{Pixmap, Rect};
 
 /// 【滤镜测试】【模式兼容】原有模式编号保持不变，聚焦追加编号，名称与整数配置都可读取，未知值不误选

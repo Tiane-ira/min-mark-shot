@@ -1,6 +1,6 @@
 //! 【画笔缓存测试】【原始像素】验证按块备份的边界、重复输入、多显示器和生命周期
 
-use mark_shot::editor::pen_layer_backup::PenLayerBackup;
+use mini_shot::editor::pen_layer_backup::PenLayerBackup;
 use tiny_skia::{Color, IntRect, Pixmap};
 
 /// 【画笔缓存测试】【图层构造】按 width、height 和 color 返回填充好的原始图层

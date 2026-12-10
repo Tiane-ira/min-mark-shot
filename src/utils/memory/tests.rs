@@ -4,7 +4,7 @@
 
 use std::{hint::black_box, process::Command, sync::Arc, sync::Barrier};
 
-const WORKER_ENV: &str = "MARK_SHOT_CAPTURE_ALLOCATION_WORKER";
+const WORKER_ENV: &str = "MINI_SHOT_CAPTURE_ALLOCATION_WORKER";
 const FRAME_BYTES: usize = 3840 * 2160 * 4;
 const MAX_RETAINED_KIB: usize = 16 * 1024;
 

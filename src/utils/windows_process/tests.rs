@@ -13,7 +13,7 @@ const PROBE: &str = "utils::windows_process::tests::child_probe";
 #[test]
 fn child_probe() {
     // 1. 【Windows内部进程测试】【启动信息】只在本次样本模式下核验真实启动标志
-    let Ok(mode) = std::env::var("MARK_SHOT_PROCESS_PROBE") else {
+    let Ok(mode) = std::env::var("MINI_SHOT_PROCESS_PROBE") else {
         return;
     };
     let mut startup: STARTUPINFOW = unsafe { std::mem::zeroed() };
@@ -33,7 +33,7 @@ fn child_probe() {
     assert!(std::env::var_os("COMSPEC").is_none());
     assert_eq!(
         std::env::current_dir().unwrap(),
-        std::path::PathBuf::from(std::env::var_os("MARK_SHOT_PROCESS_DIRECTORY").unwrap())
+        std::path::PathBuf::from(std::env::var_os("MINI_SHOT_PROCESS_DIRECTORY").unwrap())
     );
     let mut data = Vec::new();
     std::io::stdin().read_to_end(&mut data).unwrap();
@@ -52,8 +52,8 @@ fn probe(mode: &str, directory: &std::path::Path) -> Command {
     let mut command = Command::new(std::env::current_exe().unwrap());
     command
         .args(["--exact", PROBE, "--nocapture", "--test-threads=1"])
-        .env("MARK_SHOT_PROCESS_PROBE", mode)
-        .env("MARK_SHOT_PROCESS_DIRECTORY", directory)
+        .env("MINI_SHOT_PROCESS_PROBE", mode)
+        .env("MINI_SHOT_PROCESS_DIRECTORY", directory)
         .env("paTH", "process-probe-path")
         .env_remove("COMSPEC")
         .current_dir(directory);
@@ -203,7 +203,7 @@ fn command_line_round_trips_windows_arguments() {
         "目录\\".into(),
         std::ffi::OsString::from_wide(&[0xd800, 0x61]),
     ];
-    let mut command = Command::new("C:\\目录 空格\\mark-shot.exe");
+    let mut command = Command::new("C:\\目录 空格\\mini-shot.exe");
     command.args(&arguments);
     // 2. 【Windows内部进程测试】【系统解析】将编码结果交给系统参数解析器
     let encoded = command_line::encode(&command).unwrap();
@@ -243,7 +243,7 @@ fn invalid_commands_are_rejected_without_starting_a_child() {
     command.arg("a".repeat(32767));
     assert!(command_line::encode(&command).is_err());
     // 3. 【Windows内部进程测试】【系统错误】不存在的程序返回文件缺失错误
-    let command = Command::new("C:\\does-not-exist\\mark-shot.exe");
+    let command = Command::new("C:\\does-not-exist\\mini-shot.exe");
     let error = spawn(
         &command,
         0,

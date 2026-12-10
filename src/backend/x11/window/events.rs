@@ -52,12 +52,14 @@ impl Node {
         let translated = match event {
             Event::KeyPress(event) => {
                 let key = self.keyboard.key(&event, true);
-                if key.key.is_some_and(|value| {
-                    crate::theme::is_toggle(crate::keys::Chord {
-                        key: value,
-                        mods: key.mods,
+                if !self.content.capturing_keys()
+                    && key.key.is_some_and(|value| {
+                        crate::theme::is_toggle(crate::keys::Chord {
+                            key: value,
+                            mods: key.mods,
+                        })
                     })
-                }) {
+                {
                     if let Err(error) = crate::theme::toggle() {
                         log::error!("【X11普通窗口】【主题切换】{error}");
                     }

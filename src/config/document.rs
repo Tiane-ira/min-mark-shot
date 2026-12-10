@@ -1,6 +1,5 @@
 //! 【应用配置】【文档格式】各业务共用格式判断和 JSON 单项更新，保留未知字段
 
-use serde::de::DeserializeOwned;
 use serde_json::Value;
 use std::{io, path::Path};
 
@@ -24,9 +23,4 @@ pub(super) fn root(path: &Path, text: &str) -> io::Result<Value> {
         return Err(io::Error::other("configuration root must be an object"));
     }
     Ok(root)
-}
-
-/// 【应用配置】【字段解码】按 path 和 text 返回目标类型的字段，不改变兼容键优先级或文件格式
-pub(super) fn decode<T: DeserializeOwned>(path: &Path, text: &str) -> io::Result<T> {
-    serde_json::from_value(root(path, text)?).map_err(io::Error::other)
 }

@@ -10,13 +10,13 @@ use windows_sys::Win32::UI::{
 /// 【Windows文字测试】【窗口准备】无参数，返回私有桌面的文字窗口和事件队列，不读取用户剪贴板
 fn window() -> (Window, EventQueue) {
     assert_eq!(
-        std::env::var("MARK_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
+        std::env::var("MINI_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
         Ok("1")
     );
     let queue = EventQueue::default();
     let mut window = Window::new(
         WindowOptions {
-            title: "Mark Shot text input regression".into(),
+            title: "Mini Shot text input regression".into(),
             bounds: Bounds {
                 left: 80,
                 top: 80,

@@ -73,7 +73,7 @@ system font differences and user configuration do not affect test outputs:
 ```sh
 python3 scripts/ci-reference-fonts.py
 mkdir -p target/ci-private/config target/ci-private/data target/ci-private/state
-env -u MARK_SHOT_LANG \
+env -u MINI_SHOT_LANG \
   FONTCONFIG_FILE="$PWD/target/ci-private/fonts/fonts.conf" \
   XDG_CONFIG_HOME="$PWD/target/ci-private/config" \
   XDG_DATA_HOME="$PWD/target/ci-private/data" \
@@ -97,7 +97,7 @@ Additional checks, depending on what was touched:
 | Python verification tools | `uv run --with pillow --with numpy python -m unittest discover -s scripts -p 'test_*.py'` |
 | Packaging scripts | `uv run --with pyyaml python -m unittest discover -s tests/packaging -v` |
 | Workflows | `bash scripts/packaging/check_workflows.sh` |
-| Media library | `MARK_SHOT_MEDIA_LIBRARY="$PWD/target/media-linux/libmarkshot-media.so" cargo test -p shot-media --locked -- --ignored` |
+| Media library | `MINI_SHOT_MEDIA_LIBRARY="$PWD/target/media-linux/libminishot-media.so" cargo test -p shot-media --locked -- --ignored` |
 
 Some tests are marked `#[ignore]` because they need external resources such as OCR models, a
 network service or the media library.
@@ -122,7 +122,7 @@ On the affected KDE Wayland system, run the following separately for cancellatio
 pinning. Complete each capture normally; the script does not inject desktop input or kill windows:
 
 ```sh
-python3 scripts/check_foll_pin.py --iterations 3 --output target/foll-pin-kde-cancel.json -- mark-shot --capture
+python3 scripts/check_foll_pin.py --iterations 3 --output target/foll-pin-kde-cancel.json -- mini-shot --capture
 ```
 
 The JSON records acquired/released counters before and after each capture, a bounded wait for
@@ -162,7 +162,7 @@ produces the Windows archive and Setup installer. The installer is compiled with
 then checked with silent installation, installed-file hashes, startup and uninstall verification.
 Per-format manual runs produce Actions artifacts rather than a
 partial GitHub Release. For stable `v*` tags, `native-release.yml` and `native-release-publish.yml`
-automatically publish validated `mark-shot` and `mark-shot-bin` metadata to AUR after the GitHub
+automatically publish validated `mini-shot` and `mini-shot-bin` metadata to AUR after the GitHub
 Release is public, while standalone manual runs of `aur-publish.yml` or `release-aur-bin.yml` still
 require an explicit upload flag.
 

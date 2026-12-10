@@ -76,7 +76,7 @@ impl Surface {
             .connection
             .create_gc(gc, window, &CreateGCAux::new().graphics_exposures(0))?
             .check()?;
-        surface.title("Mark Shot")?;
+        surface.title("Mini Shot")?;
         surface.display.connection.change_property32(
             PropMode::REPLACE,
             window,
@@ -89,7 +89,7 @@ impl Surface {
             window,
             AtomEnum::WM_CLASS,
             AtomEnum::STRING,
-            b"mark-shot\0org.mark-shot.MarkShot\0",
+            b"mini-shot\0org.mini-shot.MiniShot\0",
         )?;
         let protocols = surface.display.atom("WM_PROTOCOLS")?;
         let delete = surface.display.atom("WM_DELETE_WINDOW")?;

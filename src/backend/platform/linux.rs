@@ -22,7 +22,7 @@ pub fn initialize_window_capture(
     let Session::Wayland(conn) = conn else {
         return initialize_capture_with_cursor(conn, include_cursor);
     };
-    let forced = std::env::var("MARK_SHOT_CAPTURE").unwrap_or_default();
+    let forced = std::env::var("MINI_SHOT_CAPTURE").unwrap_or_default();
     if matches!(
         forced.as_str(),
         "kde" | "image-copy" | "screencopy" | "portal"
@@ -86,7 +86,7 @@ fn wayland_capture_with_cursor(conn: &Connection, include_cursor: bool) -> Box<d
     {
         return capture_method("portal", conn, include_cursor);
     }
-    let forced = std::env::var("MARK_SHOT_CAPTURE").unwrap_or_default();
+    let forced = std::env::var("MINI_SHOT_CAPTURE").unwrap_or_default();
     if matches!(
         forced.as_str(),
         "kde" | "image-copy" | "screencopy" | "portal"

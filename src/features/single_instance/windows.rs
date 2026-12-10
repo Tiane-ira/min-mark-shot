@@ -45,7 +45,7 @@ impl Owner {
     pub fn start(plan: Plan) -> crate::AppResult<Self> {
         let root = dirs::cache_dir()
             .ok_or("Windows cache directory is unavailable")?
-            .join("mark-shot");
+            .join("mini-shot");
         std::fs::create_dir_all(&root)?;
         let file = crate::utils::platform::open_regular(&root.join("capture.instance.lock"), true)?;
         let lock =

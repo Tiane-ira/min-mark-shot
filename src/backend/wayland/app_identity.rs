@@ -1,6 +1,6 @@
 //! 【Wayland窗口】【应用身份】KDE 使用安装桌面条目的应用标识，内部窗口职责仍由各自规格保存
 
-pub(crate) const APP_ID: &str = "io.github.jswysnemc.MarkShot";
+pub(crate) const APP_ID: &str = "mini-shot";
 
 /// 【Wayland窗口】【桌面匹配】按 requested 与 desktop 返回协议应用标识，KDE 匹配桌面图标，其他桌面保持现有身份
 fn for_desktop<'a>(requested: &'a str, desktop: &str) -> &'a str {
@@ -29,16 +29,16 @@ mod tests {
     #[test]
     fn kde_windows_match_the_packaged_desktop_entry() {
         for desktop in ["KDE", "PLASMA", "ubuntu:plasma"] {
-            for requested in ["mark-shot", "mark-shot-settings", "mark-shot-ocr-resources"] {
+            for requested in ["mini-shot", "mini-shot-settings", "mini-shot-ocr-resources"] {
                 assert_eq!(super::for_desktop(requested, desktop), super::APP_ID);
             }
         }
         assert_eq!(
-            super::for_desktop("mark-shot-settings", "GNOME"),
-            "mark-shot-settings"
+            super::for_desktop("mini-shot-settings", "GNOME"),
+            "mini-shot-settings"
         );
         assert!(
-            include_str!("../../../packaging/desktop/io.github.jswysnemc.MarkShot.desktop")
+            include_str!("../../../packaging/desktop/mini-shot.desktop")
                 .contains(&format!("Icon={}", super::APP_ID))
         );
     }

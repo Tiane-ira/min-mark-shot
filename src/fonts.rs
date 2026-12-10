@@ -21,14 +21,14 @@ use cosmic_text::fontdb::{Database, Source};
 use std::sync::Arc;
 
 const UI_FAMILY: &str = "Inter";
-pub(crate) const NUMERALS_FAMILY: &str = "Mark Shot Numerals";
+pub(crate) const NUMERALS_FAMILY: &str = "Mini Shot Numerals";
 
 static BUNDLED: [&[u8]; 5] = [
     include_bytes!("../assets/fonts/Inter-Regular.ttf"),
     include_bytes!("../assets/fonts/Inter-Bold.ttf"),
     include_bytes!("../assets/fonts/Inter-Italic.ttf"),
     include_bytes!("../assets/fonts/Inter-BoldItalic.ttf"),
-    include_bytes!("../assets/fonts/MarkShotNumerals.otf"),
+    include_bytes!("../assets/fonts/MiniShotNumerals.otf"),
 ];
 
 // apparently since FontSystem::new() is reading all fonts in the system,

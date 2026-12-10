@@ -61,7 +61,7 @@ impl PipewireStream {
         let failure = Arc::new(Mutex::new(None));
         let thread_failure = failure.clone();
         let thread = std::thread::Builder::new()
-            .name("mark-shot-pipewire".into())
+            .name("mini-shot-pipewire".into())
             .spawn(move || {
                 if let Err(error) = worker::run(node_id, fd, receiver, thread_failure.clone()) {
                     *thread_failure.lock().unwrap() = Some(error);

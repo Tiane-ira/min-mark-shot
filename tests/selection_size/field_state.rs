@@ -1,7 +1,7 @@
 //! 【选区尺寸测试】【字段状态】按生产控件操作顺序核对待提交文字、实际尺寸和撤销状态
 
 use super::*;
-use mark_shot::ui::selection_size::{field::NumberField, state::Panel};
+use mini_shot::ui::selection_size::{field::NumberField, state::Panel};
 
 /// 【选区尺寸测试】【字段快照】按 field 返回生产参考使用的字段状态，不把候选文字当作已提交值
 fn snapshot(field: &NumberField) -> Value {

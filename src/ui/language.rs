@@ -68,7 +68,7 @@ impl Language {
             Mode::System
         });
         Self::resolve(
-            std::env::var("MARK_SHOT_LANG").ok().as_deref(),
+            std::env::var("MINI_SHOT_LANG").ok().as_deref(),
             mode,
             sys_locale::get_locale().as_deref(),
         )
@@ -112,15 +112,5 @@ impl Language {
         }
         result.push_str(remaining);
         result
-    }
-
-    /// 【界面语言】【字形预载】返回当前界面所需字形样本；只用于启动时定向字体补充，英文不增加回退字体
-    pub(crate) fn font_sample(self) -> &'static str {
-        match self {
-            Self::English => "",
-            Self::Chinese => {
-                "文字表格公式原图复制已失败撤销重做剪切粘贴删除全选取消编辑置顶图片关闭翻译目标语言快捷键更多操作识别结果设置保存中没有可始终开启收起调整窗口大小全文译字符行列超时服务提供程序未能启动未知没有翻译结果打开方式扩展找到面配置命令创建聚焦椭圆双箭头尖状尾部圆形直线模式纯行内块级个全部"
-            }
-        }
     }
 }

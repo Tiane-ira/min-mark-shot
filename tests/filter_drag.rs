@@ -1,7 +1,7 @@
 //! 【滤镜测试】【旋转拖动】验证视觉锚点、最小尺寸、旋转吸附和源图约束
 
-use mark_shot::features::filter::{FilterMode, RegionFilter, drag};
-use mark_shot::types::SelectionHandle;
+use mini_shot::features::filter::{FilterMode, RegionFilter, drag};
+use mini_shot::types::SelectionHandle;
 use tiny_skia::Rect;
 
 /// 【滤镜测试】【区域构造】返回指定 rotation 的反色区域和宽松原图范围

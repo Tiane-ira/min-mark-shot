@@ -17,9 +17,9 @@ impl Source {
     }
 }
 
-const DPR_CHUNK_KEY: &[u8] = b"mark-shot-dpr";
+const DPR_CHUNK_KEY: &[u8] = b"mini-shot-dpr";
 
-/// 【贴图】【内嵌比例】按 png 返回 mark-shot 写入的设备像素比；没有 DPR 文本块或格式无效时返回空值
+/// 【贴图】【内嵌比例】按 png 返回 mini-shot 写入的设备像素比；没有 DPR 文本块或格式无效时返回空值
 pub fn embedded(png: &[u8]) -> Option<f32> {
     let mut decoder = png::Decoder::new(std::io::Cursor::new(png));
     decoder.set_ignore_text_chunk(false);

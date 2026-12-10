@@ -212,7 +212,7 @@ impl Window {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let instance = unsafe { GetModuleHandleW(std::ptr::null()) };
         let class = wide(&format!(
-            "MarkShotTrayMenuTest.{}",
+            "MiniShotTrayMenuTest.{}",
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         let definition = WNDCLASSW {
@@ -234,7 +234,7 @@ impl Window {
             CreateWindowExW(
                 0,
                 class.as_ptr(),
-                wide("Mark Shot Tray Menu Test").as_ptr(),
+                wide("Mini Shot Tray Menu Test").as_ptr(),
                 0,
                 0,
                 0,

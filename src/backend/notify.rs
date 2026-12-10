@@ -141,9 +141,9 @@ impl<'a> Notice<'a> {
                 let chinese = crate::ui::language::Language::current()
                     == crate::ui::language::Language::Chinese;
                 let title = if chinese {
-                    "Mark Shot 正在更新"
+                    "Mini Shot 正在更新"
                 } else {
-                    "Mark Shot update"
+                    "Mini Shot update"
                 };
                 (title, message, false, None)
             }
@@ -176,9 +176,9 @@ fn recording_controls_hidden(chinese: bool) -> (&'static str, &'static str) {
 /// 【版本更新】【通知文案】按 version、summary 与 chinese 组装新版本桌面通知标题与正文
 fn update_available_notice(version: &str, summary: &str, chinese: bool) -> (&'static str, String) {
     let title = if chinese {
-        "发现 Mark Shot 新版本"
+        "发现 Mini Shot 新版本"
     } else {
-        "Mark Shot update available"
+        "Mini Shot update available"
     };
     let body = if summary.trim().is_empty() {
         if chinese {

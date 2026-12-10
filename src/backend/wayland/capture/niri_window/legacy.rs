@@ -15,7 +15,7 @@ pub(super) async fn capture(
     include_cursor: bool,
 ) -> Result<Capture> {
     let directory = tempfile::Builder::new()
-        .prefix("mark-shot-window-")
+        .prefix("mini-shot-window-")
         .tempdir()?;
     let path = directory.path().join("window.png");
     let path_string = path.to_str().ok_or("niri screenshot path is not UTF-8")?;

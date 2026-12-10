@@ -143,7 +143,7 @@ pub(super) fn sync_popups(
             };
             let window = native::Window::new(
                 native::WindowOptions {
-                    title: "Mark Shot menu".into(),
+                    title: "Mini Shot menu".into(),
                     bounds: native::Bounds {
                         left,
                         top,

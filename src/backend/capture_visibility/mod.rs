@@ -25,7 +25,7 @@ fn directory() -> io::Result<PathBuf> {
         .or_else(|| std::env::var_os("SESSIONNAME"));
     display.hash(&mut hash);
     let path = base
-        .join("mark-shot/capture-visibility")
+        .join("mini-shot/capture-visibility")
         .join(format!("{:x}", hash.finish()));
     fs::create_dir_all(&path)?;
     #[cfg(unix)]

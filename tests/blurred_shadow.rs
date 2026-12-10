@@ -1,6 +1,6 @@
 //! 【阴影测试】【实际绘制】验证窗口单位、有限缓冲、局部裁剪和完整损坏恢复
 
-use mark_shot::{
+use mini_shot::{
     features::annotation_style::window::WindowUnits,
     renderer::{Painter, blurred_shadow, draw_annotation, rebuild_annotations_layer},
     types::{Annotation, AnnotationShape},
@@ -12,7 +12,7 @@ use tiny_skia::{Color, IntRect, Path, PathBuilder, Pixmap, Rect, Stroke, Transfo
 fn configure() {
     static INIT: Once = Once::new();
     INIT.call_once(|| {
-        mark_shot::config::init(None, |config| config.annotations.shadow.blur = 32.0)
+        mini_shot::config::init(None, |config| config.annotations.shadow.blur = 32.0)
     });
 }
 

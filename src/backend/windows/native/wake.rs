@@ -35,12 +35,6 @@ impl Wake {
         }
     }
 
-    /// 【Windows任务测试】【独立唤醒】无参数，返回不依赖窗口的原生完成事件，供共用后台任务测试使用
-    #[cfg(test)]
-    pub(crate) fn detached() -> io::Result<Self> {
-        Self::new()
-    }
-
     /// 【Windows任务】【完成通知】无参数，合并本次完成通知，无返回值，不新增周期期限
     pub fn notify(&self) {
         unsafe {

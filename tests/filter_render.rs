@@ -3,12 +3,12 @@
 #[path = "fixtures/filter_pixels.rs"]
 mod pixels;
 
-use mark_shot::features::filter::{
+use mini_shot::features::filter::{
     FilterMode, RegionFilter, draw,
     raster::{FilterKey, Raster},
 };
-use mark_shot::renderer::{FrozenImage, Painter, draw_annotation};
-use mark_shot::types::{Annotation, AnnotationShape};
+use mini_shot::renderer::{FrozenImage, Painter, draw_annotation};
+use mini_shot::types::{Annotation, AnnotationShape};
 use std::collections::HashMap;
 use tiny_skia::{Color, IntRect, Pixmap, Rect};
 

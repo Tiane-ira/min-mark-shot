@@ -53,7 +53,7 @@ impl WindowContent for Fields {
 #[ignore = "requires the private Windows test runtime"]
 fn field_switch_routes_composition_to_the_current_target() {
     assert_eq!(
-        std::env::var("MARK_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
+        std::env::var("MINI_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
         Ok("1")
     );
     let target = Arc::new(Mutex::new(17));
@@ -61,8 +61,8 @@ fn field_switch_routes_composition_to_the_current_target() {
     let queue = native::EventQueue::default();
     let mut surface = Surface::new(
         WindowSpec {
-            title: "Mark Shot field regression".into(),
-            app_id: "mark-shot-field-regression".into(),
+            title: "Mini Shot field regression".into(),
+            app_id: "mini-shot-field-regression".into(),
             size: (320, 180),
             minimum: (100, 100),
         },

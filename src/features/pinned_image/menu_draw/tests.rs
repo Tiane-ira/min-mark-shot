@@ -36,7 +36,7 @@ fn chinese_pin_menu_draw_prepares_every_localized_glyph() {
         &mut cache,
         &Default::default(),
     );
-    if let Ok(root) = std::env::var("MARK_SHOT_PIN_MENU_FRAMES") {
+    if let Ok(root) = std::env::var("MINI_SHOT_PIN_MENU_FRAMES") {
         canvas
             .save_png(std::path::Path::new(&root).join("chinese-menu.png"))
             .unwrap();

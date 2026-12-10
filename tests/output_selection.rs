@@ -1,4 +1,4 @@
-use mark_shot::backend::output_selection::indices;
+use mini_shot::backend::output_selection::indices;
 
 /// 【显示器测试】【选择规则】验证活动显示器、指定名称和全桌面捕获的索引一致
 #[test]

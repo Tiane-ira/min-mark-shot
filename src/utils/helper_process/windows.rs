@@ -1,11 +1,7 @@
 //! 【Windows辅助进程】【独立调用】系统进程独立于父进程生命周期，标准流按调用方指定交接
 
 use crate::utils::windows_process::{self, Stream, Streams};
-use std::{
-    io,
-    os::windows::process::CommandExt,
-    process::{Child, Command},
-};
+use std::{io, process::Command};
 use windows_sys::Win32::System::Threading::{CREATE_NEW_PROCESS_GROUP, CREATE_NO_WINDOW};
 
 pub(crate) struct SelfPipes {
@@ -32,10 +28,4 @@ pub(crate) fn spawn_self(command: &Command, capture_stdout: bool) -> io::Result<
         stdin: child.stdin.take(),
         stdout: child.stdout.take(),
     })
-}
-
-/// 【Windows辅助进程】【外部启动】按 command 创建独立外部进程，返回标准进程句柄，不保留等待线程
-pub(crate) fn spawn(mut command: Command) -> io::Result<Child> {
-    command.creation_flags(CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
-    command.spawn()
 }

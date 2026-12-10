@@ -6,9 +6,9 @@ use x11rb::protocol::{Event, xproto::*};
 
 /// 【X11覆盖层测试】【上下契约】无参数，在明确标记的隔离 X11 校验按钮 4 向上、按钮 5 向下，松开不重复产生滚动
 #[test]
-#[ignore = "requires MARK_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
+#[ignore = "requires MINI_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
 fn wheel_buttons_keep_up_positive_in_capture_and_image_editor() {
-    let name = std::env::var("MARK_SHOT_TEST_X11_DISPLAY").unwrap();
+    let name = std::env::var("MINI_SHOT_TEST_X11_DISPLAY").unwrap();
     assert_eq!(std::env::var("DISPLAY").unwrap(), name);
     assert_eq!(std::env::var("XDG_SESSION_TYPE").unwrap(), "x11");
     assert!(std::env::var_os("WAYLAND_DISPLAY").is_none());
@@ -55,9 +55,9 @@ fn wheel_buttons_keep_up_positive_in_capture_and_image_editor() {
 
 /// 【X11跟随测试】【连续位置】无参数，向真实截图窗口发送连续移动，要求一次分派采用最新位置并保留轨迹，无返回值
 #[test]
-#[ignore = "requires MARK_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
+#[ignore = "requires MINI_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
 fn queued_motion_uses_latest_position_without_losing_the_path() {
-    let name = std::env::var("MARK_SHOT_TEST_X11_DISPLAY").unwrap();
+    let name = std::env::var("MINI_SHOT_TEST_X11_DISPLAY").unwrap();
     assert_eq!(std::env::var("DISPLAY").unwrap(), name);
     let display = Display::connect().unwrap();
     let mut overlay = Overlay::new(display.clone()).unwrap();
@@ -105,11 +105,11 @@ fn queued_motion_uses_latest_position_without_losing_the_path() {
 
 /// 【X11跟随测试】【按钮边界】无参数，在私有服务器发送按下、移动、松开，要求起点和按钮分派顺序保持原样，无返回值
 #[test]
-#[ignore = "requires MARK_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
+#[ignore = "requires MINI_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
 fn queued_motion_preserves_press_and_release_coordinates() {
     assert_eq!(
         std::env::var("DISPLAY").unwrap(),
-        std::env::var("MARK_SHOT_TEST_X11_DISPLAY").unwrap()
+        std::env::var("MINI_SHOT_TEST_X11_DISPLAY").unwrap()
     );
     let display = Display::connect().unwrap();
     let mut overlay = Overlay::new(display.clone()).unwrap();

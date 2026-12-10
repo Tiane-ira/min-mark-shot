@@ -2,8 +2,8 @@ pub(crate) mod fs_lock;
 pub(crate) mod helper_process;
 pub(crate) mod memory;
 pub(crate) mod platform;
+#[cfg(target_os = "linux")]
 pub(crate) mod png_preview;
-pub(crate) mod process_group;
 pub(crate) mod screenshot_path;
 pub(crate) mod self_executable;
 #[cfg(test)]

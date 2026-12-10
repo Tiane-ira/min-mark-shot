@@ -159,7 +159,7 @@ async fn serve(path: &Path, root: &Path) -> crate::AppResult {
                     }
                 };
                 let language = crate::ui::language::Language::resolve(
-                    std::env::var("MARK_SHOT_LANG").ok().as_deref(),
+                    std::env::var("MINI_SHOT_LANG").ok().as_deref(),
                     config.ui.mode(config.language.as_deref()),
                     sys_locale::get_locale().as_deref(),
                 );

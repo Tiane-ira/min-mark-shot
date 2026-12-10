@@ -2,7 +2,7 @@
 
 [English](../desktop-integration.md) | **简体中文**
 
-用按键启动截图有两种方式：在合成器中绑定 `mark-shot` 命令，或由 Mark Shot 自行注册全局快捷键。
+用按键启动截图有两种方式：在合成器中绑定 `mini-shot` 命令，或由 Mini Shot 自行注册全局快捷键。
 前者在平铺式合成器上最简单，后者不需要修改合成器配置。
 
 ## 在合成器中绑定按键
@@ -11,26 +11,26 @@
 
 ```kdl
 binds {
-    Print { spawn "mark-shot"; }
-    Shift+Print { spawn "mark-shot" "--scroll"; }
+    Print { spawn "mini-shot"; }
+    Shift+Print { spawn "mini-shot" "--scroll"; }
 }
 ```
 
 **Sway**（`~/.config/sway/config`）
 
 ```text
-bindsym Print exec mark-shot
-bindsym Shift+Print exec mark-shot --scroll
+bindsym Print exec mini-shot
+bindsym Shift+Print exec mini-shot --scroll
 ```
 
 **Hyprland**（`~/.config/hypr/hyprland.conf`）
 
 ```text
-bind = , Print, exec, mark-shot
-bind = SHIFT, Print, exec, mark-shot --scroll
+bind = , Print, exec, mini-shot
+bind = SHIFT, Print, exec, mini-shot --scroll
 ```
 
-在 GNOME 和 KDE 上，请在系统的键盘设置中添加自定义快捷键，命令填写 `mark-shot`。
+在 GNOME 和 KDE 上，请在系统的键盘设置中添加自定义快捷键，命令填写 `mini-shot`。
 
 ## 内置的全局快捷键与托盘图标
 
@@ -68,20 +68,20 @@ screenshot_shortcut = "Ctrl+Shift+S"
 
 在**设置 → 外观与语言 → 开机启动**中启用开关，登录系统后会自动启动后台服务。
 该开关默认关闭，保存时立即更新当前用户的启动项；关闭后移除启动项。
-Windows 使用 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 中的 `MarkShot` 值；
-Linux 使用 `~/.config/autostart/io.github.jswysnemc.MarkShot.desktop`，设置了 `XDG_CONFIG_HOME` 时使用对应目录。
+Windows 使用 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 中的 `MiniShot` 值；
+Linux 使用 `~/.config/autostart/mini-shot.desktop`，设置了 `XDG_CONFIG_HOME` 时使用对应目录。
 启动项保留当前配置文件路径；AppImage 使用原始镜像文件。Flatpak 版本暂不支持此开关。
 
 也可以在会话启动时手动运行服务：
 
 ```sh
-mark-shot --background
+mini-shot --background
 ```
 
 以 niri 为例：
 
 ```kdl
-spawn-at-startup "mark-shot" "--background"
+spawn-at-startup "mini-shot" "--background"
 ```
 
 若保存设置中两个开关都关闭，明确启动后台时会恢复托盘入口。
@@ -105,18 +105,18 @@ overlay = "auto"    # auto | window | layer
 | `layer` | 截图结束前始终绘制在所有内容上方 |
 | `auto` | 在 niri 和 COSMIC 上使用 `layer`，在其他桌面使用 `window` |
 
-`mark-shot --xdg-window` 仅对本次运行强制使用普通窗口。
+`mini-shot --xdg-window` 仅对本次运行强制使用普通窗口。
 
 ## 打开图片
 
-桌面入口文件把 Mark Shot 注册为 PNG、JPEG 和 WebP 文件的可选程序，因此在文件管理器中选择
-“使用 Mark Shot 打开”即可在编辑器中打开图片。在终端中同样可以：
+桌面入口文件把 Mini Shot 注册为 PNG、JPEG 和 WebP 文件的可选程序，因此在文件管理器中选择
+“使用 Mini Shot 打开”即可在编辑器中打开图片。在终端中同样可以：
 
 ```sh
-mark-shot picture.png
+mini-shot picture.png
 ```
 
 ## 通知
 
-截图保存成功或失败时，Mark Shot 会发送桌面通知。可以在设置窗口或 `[notifications]`
+截图保存成功或失败时，Mini Shot 会发送桌面通知。可以在设置窗口或 `[notifications]`
 中关闭通知，也可以用 `--nonotify` 仅对本次运行关闭。

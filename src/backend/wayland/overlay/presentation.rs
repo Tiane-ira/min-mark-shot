@@ -209,9 +209,9 @@ impl WaylandOverlay {
                             smithay_client_toolkit::shell::xdg::window::WindowDecorations::None,
                             &qh,
                         );
-                        window.set_title("mark-shot");
+                        window.set_title("mini-shot");
                         window.set_app_id(crate::backend::wayland::app_identity::current(
-                            "mark-shot",
+                            "mini-shot",
                         ));
                         window.set_fullscreen(Some(&wl_output));
                         Role::Window(window)

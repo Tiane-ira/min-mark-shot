@@ -60,6 +60,7 @@ pub(super) fn entries(state: State) -> Vec<Item> {
             items: delays,
         },
         Item::Separator,
+        action("设置", "Settings", Action::Settings),
         action("退出", "Quit", Action::Quit),
     ]
 }
@@ -91,11 +92,24 @@ mod tests {
                         Action::Capture,
                         Action::Fullscreen,
                         Action::Pin,
+                        Action::Settings,
                         Action::Quit
                     ]
                 );
-                assert_eq!(menu.len(), 6);
+                assert_eq!(menu.len(), 7);
                 assert_eq!(menu[4], Item::Separator);
+                assert_eq!(
+                    menu[5],
+                    Item::Action {
+                        label: if language == Language::Chinese {
+                            "设置".into()
+                        } else {
+                            "Settings".into()
+                        },
+                        action: Action::Settings,
+                        enabled: true,
+                    }
+                );
                 let Item::Submenu { items, .. } = &menu[3] else {
                     panic!("missing delay submenu")
                 };

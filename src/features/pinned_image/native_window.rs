@@ -204,8 +204,8 @@ pub(crate) fn run_at(
         image.scale(zoom);
     }
     let spec = WindowSpec {
-        title: "Pinned Mark Shot".into(),
-        app_id: "mark-shot-pin".into(),
+        title: "Pinned Mini Shot".into(),
+        app_id: "mini-shot-pin".into(),
         size: image.size(),
         minimum: (24, 24),
     };

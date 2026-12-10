@@ -2,8 +2,8 @@
 
 use std::{io, io::Write, path::Path};
 
-const CURRENT_ENTRY: &str = "autostart/io.github.jswysnemc.MarkShot.desktop";
-const LEGACY_ENTRY: &str = "autostart/mark-shot.desktop";
+const CURRENT_ENTRY: &str = "autostart/mini-shot.desktop";
+const LEGACY_ENTRY: &str = "autostart/mini-shot.desktop";
 
 /// 【开机启动】【Linux入口】按 executable、config、enabled 更新用户自动启动文件，返回目录或写入错误
 pub(super) fn update(executable: &Path, config: &Path, enabled: bool) -> io::Result<()> {
@@ -31,7 +31,7 @@ pub(super) fn has_legacy_tray_entry() -> bool {
     has_legacy_tray_in(&directory)
 }
 
-/// 【开机启动】【旧项判定】按 directory 检查旧版 mark-shot.desktop 是否含 --tray 参数且新版启动文件缺失，返回布尔结果
+/// 【开机启动】【旧项判定】按 directory 检查旧版 mini-shot.desktop 是否含 --tray 参数且新版启动文件缺失，返回布尔结果
 fn has_legacy_tray_in(directory: &Path) -> bool {
     let legacy = directory.join(LEGACY_ENTRY);
     let current = directory.join(CURRENT_ENTRY);
@@ -39,13 +39,13 @@ fn has_legacy_tray_in(directory: &Path) -> bool {
         && std::fs::read_to_string(&legacy).is_ok_and(|content| is_legacy_tray_entry(&content))
 }
 
-/// 【开机启动】【格式识别】按 content 识别旧版 Qt 生成的 mark-shot --tray 自启动条目，避免误删用户自定义文件
+/// 【开机启动】【格式识别】按 content 识别旧版 Qt 生成的 mini-shot --tray 自启动条目，避免误删用户自定义文件
 fn is_legacy_tray_entry(content: &str) -> bool {
     content.lines().any(|line| {
         let Some(command) = line.trim().strip_prefix("Exec=") else {
             return false;
         };
-        command.contains("mark-shot") && command.split_whitespace().any(|token| token == "--tray")
+        command.contains("mini-shot") && command.split_whitespace().any(|token| token == "--tray")
     })
 }
 
@@ -106,7 +106,7 @@ fn write(path: &Path, executable: &Path, config: &Path, enabled: bool) -> io::Re
         };
     }
     let entry = format!(
-        "[Desktop Entry]\nType=Application\nName=Mark Shot\nExec={} --background --config {}\nIcon=io.github.jswysnemc.MarkShot\nTerminal=false\nStartupNotify=false\n",
+        "[Desktop Entry]\nType=Application\nName=Mini Shot\nExec={} --background --config {}\nIcon=mini-shot\nTerminal=false\nStartupNotify=false\n",
         argument(executable)?,
         argument(config)?
     );
@@ -128,8 +128,8 @@ mod tests {
     /// 【开机启动回归】【AppImage位置】无参数，验证登录启动引用原始镜像文件，普通程序仍使用实际执行文件
     #[test]
     fn appimage_uses_persistent_image_instead_of_mount_path() {
-        let mounted = Path::new("/tmp/.mount_markshot/usr/lib/mark-shot/mark-shot");
-        let image = std::ffi::OsStr::new("/home/user/Mark Shot.AppImage");
+        let mounted = Path::new("/tmp/.mount_minishot/usr/lib/mini-shot/mini-shot");
+        let image = std::ffi::OsStr::new("/home/user/Mini Shot.AppImage");
         assert_eq!(launch_path(mounted, Some(image)), Path::new(image));
         assert_eq!(launch_path(mounted, None), mounted);
         assert_eq!(
@@ -152,21 +152,21 @@ mod tests {
     #[test]
     fn registers_refreshes_and_removes_user_entry() {
         let directory = tempfile::tempdir().unwrap();
-        let path = directory.path().join("autostart/mark-shot.desktop");
+        let path = directory.path().join("autostart/mini-shot.desktop");
         let config = Path::new("/tmp/my config.toml");
-        write(&path, Path::new("/tmp/mark shot"), config, true).unwrap();
+        write(&path, Path::new("/tmp/mini shot"), config, true).unwrap();
         let entry = std::fs::read_to_string(&path).unwrap();
         assert!(
-            entry.contains("Exec=\"/tmp/mark shot\" --background --config \"/tmp/my config.toml\"")
+            entry.contains("Exec=\"/tmp/mini shot\" --background --config \"/tmp/my config.toml\"")
         );
-        write(&path, Path::new("/opt/mark-shot"), config, true).unwrap();
+        write(&path, Path::new("/opt/mini-shot"), config, true).unwrap();
         assert!(
             std::fs::read_to_string(&path)
                 .unwrap()
-                .contains("/opt/mark-shot")
+                .contains("/opt/mini-shot")
         );
-        write(&path, Path::new("/opt/mark-shot"), config, false).unwrap();
-        write(&path, Path::new("/opt/mark-shot"), config, false).unwrap();
+        write(&path, Path::new("/opt/mini-shot"), config, false).unwrap();
+        write(&path, Path::new("/opt/mini-shot"), config, false).unwrap();
         assert!(!path.exists());
     }
 
@@ -179,7 +179,7 @@ mod tests {
         let legacy = directory.path().join(LEGACY_ENTRY);
         std::fs::write(
             &legacy,
-            "[Desktop Entry]\nType=Application\nName=Mark Shot\nExec=\"/usr/bin/mark-shot\" --tray\n",
+            "[Desktop Entry]\nType=Application\nName=Mini Shot\nExec=\"/usr/bin/mini-shot\" --tray\n",
         )
         .unwrap();
         assert!(has_legacy_tray_in(directory.path()));
@@ -190,7 +190,7 @@ mod tests {
         // 1. 【开机启动回归】【保护自定义】用户自行改为 --background 的旧文件不会被误判或删除
         std::fs::write(
             &legacy,
-            "[Desktop Entry]\nType=Application\nName=Mark Shot\nExec=/usr/bin/mark-shot --background\n",
+            "[Desktop Entry]\nType=Application\nName=Mini Shot\nExec=/usr/bin/mini-shot --background\n",
         )
         .unwrap();
         assert!(!has_legacy_tray_in(directory.path()));

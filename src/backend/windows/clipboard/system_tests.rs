@@ -8,7 +8,7 @@ use crate::backend::ClipboardProvider;
 #[ignore = "requires an isolated Windows clipboard session"]
 fn png_and_dibv5_survive_owner_destruction_and_dib_only_fallback() {
     assert_eq!(
-        std::env::var("MARK_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
+        std::env::var("MINI_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
         Ok("1")
     );
     let (rgba, png) = image_tests::fixture();
@@ -57,7 +57,7 @@ fn png_and_dibv5_survive_owner_destruction_and_dib_only_fallback() {
 #[ignore = "requires an isolated Windows clipboard session"]
 fn copied_files_and_html_are_read_from_native_formats() {
     assert_eq!(
-        std::env::var("MARK_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
+        std::env::var("MINI_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
         Ok("1")
     );
     // 1. 【Windows剪贴板测试】【文件列表】交接双零终止 Unicode 路径，保留空格和中文

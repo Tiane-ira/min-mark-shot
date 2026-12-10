@@ -13,15 +13,3 @@ pub(crate) fn link_file(target: impl AsRef<Path>, link: impl AsRef<Path>) -> io:
         std::os::windows::fs::symlink_file(target, link)
     }
 }
-
-/// 【平台测试】【目录链接】按target和link创建目录符号链接，返回原生结果，链接不获取目标所有权
-pub(crate) fn link_directory(target: impl AsRef<Path>, link: impl AsRef<Path>) -> io::Result<()> {
-    #[cfg(target_os = "linux")]
-    {
-        std::os::unix::fs::symlink(target, link)
-    }
-    #[cfg(target_os = "windows")]
-    {
-        std::os::windows::fs::symlink_dir(target, link)
-    }
-}

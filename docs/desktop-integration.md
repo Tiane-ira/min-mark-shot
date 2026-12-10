@@ -2,8 +2,8 @@
 
 **English** | [简体中文](zh-CN/desktop-integration.md)
 
-There are two ways to start a capture with a key: bind the `mark-shot` command in your compositor,
-or let Mark Shot register a global shortcut itself. The first is the simplest on tiling
+There are two ways to start a capture with a key: bind the `mini-shot` command in your compositor,
+or let Mini Shot register a global shortcut itself. The first is the simplest on tiling
 compositors; the second works without editing compositor configuration.
 
 ## Binding a key in the compositor
@@ -12,26 +12,26 @@ compositors; the second works without editing compositor configuration.
 
 ```kdl
 binds {
-    Print { spawn "mark-shot"; }
-    Shift+Print { spawn "mark-shot" "--scroll"; }
+    Print { spawn "mini-shot"; }
+    Shift+Print { spawn "mini-shot" "--scroll"; }
 }
 ```
 
 **Sway** (`~/.config/sway/config`)
 
 ```text
-bindsym Print exec mark-shot
-bindsym Shift+Print exec mark-shot --scroll
+bindsym Print exec mini-shot
+bindsym Shift+Print exec mini-shot --scroll
 ```
 
 **Hyprland** (`~/.config/hypr/hyprland.conf`)
 
 ```text
-bind = , Print, exec, mark-shot
-bind = SHIFT, Print, exec, mark-shot --scroll
+bind = , Print, exec, mini-shot
+bind = SHIFT, Print, exec, mini-shot --scroll
 ```
 
-On GNOME and KDE, add a custom shortcut in the system keyboard settings and enter `mark-shot` as
+On GNOME and KDE, add a custom shortcut in the system keyboard settings and enter `mini-shot` as
 the command.
 
 ## Built-in global shortcut and tray icon
@@ -78,21 +78,21 @@ as well.
 
 Enable **Settings → Appearance → Launch at login** to start the background service after signing
 in. This switch is off by default and updates the current user's startup entry immediately.
-Windows uses a `MarkShot` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`;
-Linux uses `~/.config/autostart/io.github.jswysnemc.MarkShot.desktop` (or `XDG_CONFIG_HOME`).
+Windows uses a `MiniShot` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`;
+Linux uses `~/.config/autostart/mini-shot.desktop` (or `XDG_CONFIG_HOME`).
 The entry preserves the current configuration path; AppImage uses its original image file.
 Disabling the switch removes the entry. Flatpak does not support this switch yet.
 
 You can also start the service from your session configuration:
 
 ```sh
-mark-shot --background
+mini-shot --background
 ```
 
 For example, in niri:
 
 ```kdl
-spawn-at-startup "mark-shot" "--background"
+spawn-at-startup "mini-shot" "--background"
 ```
 
 Explicit background startup restores the tray if both saved switches are disabled.
@@ -112,20 +112,20 @@ overlay = "auto"    # auto | window | layer
 | `layer` | Drawn above everything until the capture ends |
 | `auto` | `layer` on niri and COSMIC, `window` elsewhere |
 
-`mark-shot --xdg-window` forces a normal window for one run.
+`mini-shot --xdg-window` forces a normal window for one run.
 
 ## Opening images
 
-The desktop entry registers Mark Shot for PNG, JPEG and WebP files, so "Open with Mark Shot" in a
+The desktop entry registers Mini Shot for PNG, JPEG and WebP files, so "Open with Mini Shot" in a
 file manager opens the image in the editor. The same works from a terminal:
 
 ```sh
-mark-shot picture.png
+mini-shot picture.png
 ```
 
 ## Notifications
 
-Mark Shot sends a desktop notification when a capture is saved or fails. Disable them in the
+Mini Shot sends a desktop notification when a capture is saved or fails. Disable them in the
 settings window, in `[notifications]`, or for one run with `--nonotify`.
 
 On Windows, launching the executable without arguments starts the background service without a console or capture window.

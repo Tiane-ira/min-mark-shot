@@ -1,6 +1,6 @@
 //! 【选区尺寸测试】【原版对照】生产 Qt 控件和当前原版 Rust 几何生成的独立参考，不以本地实现生成预期
 
-use mark_shot::{
+use mini_shot::{
     features::selection_size::{
         geometry::{self, Handle, Rect},
         number::{self, Validation},

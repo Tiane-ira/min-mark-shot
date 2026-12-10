@@ -31,7 +31,7 @@ fn monitor_probe_registers_its_buffer_until_release() {
             &qh,
             runtime.state.compositor_state.create_surface(&qh),
             Layer::Overlay,
-            Some("mark-shot-test"),
+            Some("mini-shot-test"),
             None,
         );
     layer.commit();

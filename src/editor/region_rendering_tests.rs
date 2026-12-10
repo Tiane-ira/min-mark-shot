@@ -70,7 +70,7 @@ fn existing_text_preview_excludes_the_original_annotation() {
                     frame: Default::default(),
                     appearance: Default::default(),
                     start: (330.375, 180.625),
-                    content: "Mark Shot".into(),
+                    content: "Mini Shot".into(),
                     font_size: 24.0,
                     bold: false,
                     italic: false,
@@ -132,7 +132,7 @@ fn dense_scene_frame_cost_is_measured_through_the_editor_entry() {
         costs.sort_by(f64::total_cmp);
         observations.push(serde_json::json!({"region":region,"annotations":800,"whole_ms":whole_ms,"partial_median_ms":costs[10],"partial_max_ms":costs[19]}));
     }
-    if let Ok(directory) = std::env::var("MARK_SHOT_REGION_RENDER_DIR") {
+    if let Ok(directory) = std::env::var("MINI_SHOT_REGION_RENDER_DIR") {
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
             std::path::Path::new(&directory).join("frame-cost.json"),

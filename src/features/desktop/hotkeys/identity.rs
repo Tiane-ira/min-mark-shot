@@ -2,7 +2,7 @@
 
 use std::{io::Write, path::PathBuf};
 
-pub(super) const APP_ID: &str = "io.github.jswysnemc.MarkShot";
+pub(super) const APP_ID: &str = "mini-shot";
 
 /// 【全局快捷键】【身份登记】按connection登记主机身份，短暂等待桌面目录监视器发现新文件，无返回值
 pub(super) async fn register(connection: &zbus::Connection) -> Result<(), ashpd::Error> {
@@ -50,15 +50,15 @@ pub(super) fn ensure() -> crate::AppResult {
     }
     quoted.push('"');
     let entry = format!(
-        "[Desktop Entry]\nType=Application\nName=Mark Shot\nExec={} --settings\nIcon=mark-shot\nNoDisplay=true\nTerminal=false\n",
+        "[Desktop Entry]\nType=Application\nName=Mini Shot\nExec={} --settings\nIcon=mini-shot\nNoDisplay=true\nTerminal=false\n",
         quoted.replace('\\', "\\\\")
     );
     create_once(applications.join(filename), entry.as_bytes())?;
     let icons = data.join("icons/hicolor/scalable/apps");
     std::fs::create_dir_all(&icons)?;
     create_once(
-        icons.join("mark-shot.svg"),
-        include_bytes!("../../../../assets/hicolor/scalable/apps/mark-shot.svg"),
+        icons.join("mini-shot.svg"),
+        include_bytes!("../../../../assets/hicolor/scalable/apps/mini-shot.svg"),
     )?;
     Ok(())
 }

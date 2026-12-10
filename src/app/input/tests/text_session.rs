@@ -268,7 +268,7 @@ fn real_input_routes_match_qt_editing_records() {
         assert_eq!(states, reference, "{name}");
         actual.push(serde_json::json!({"name":name,"states":states}));
     }
-    if let Ok(directory) = std::env::var("MARK_SHOT_TEXT_SESSION_DIR") {
+    if let Ok(directory) = std::env::var("MINI_SHOT_TEXT_SESSION_DIR") {
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
             std::path::Path::new(&directory).join("traces.json"),

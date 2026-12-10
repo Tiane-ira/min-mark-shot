@@ -14,13 +14,6 @@ pub(crate) mod text_reedit;
 pub(in crate::app) mod ui_hit;
 pub use ui_hit::compute_cursor;
 
-/// 【画布输入】【界面避让】按 state 返回当前指针是否处于无控件覆盖的画布，供实时采样使用
-pub(crate) fn canvas_ui_free(state: &crate::editor::EditorState) -> bool {
-    matches!(
-        ui_hit::hit_test_ui(state, state.input.pointer.local),
-        ui_hit::UiHit::None
-    )
-}
 use ui_hit::{UiHit, hit_test_ui};
 #[cfg(test)]
 pub(in crate::app) mod tests;

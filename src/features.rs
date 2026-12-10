@@ -10,6 +10,7 @@ pub mod line;
 pub mod pinned_image;
 pub mod save_as;
 pub mod selection_size;
+pub mod settings;
 pub mod shape;
 #[cfg(target_os = "linux")]
 pub(crate) mod single_instance;

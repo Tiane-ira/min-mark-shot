@@ -2,7 +2,7 @@
 
 [English](../platform-support.md) | **简体中文**
 
-Mark Shot 根据当前桌面实际提供的协议选择后端，不依据发行版或桌面的名称。
+Mini Shot 根据当前桌面实际提供的协议选择后端，不依据发行版或桌面的名称。
 获取像素、枚举窗口和保持窗口置顶是相互独立的能力，因此可能出现其中一项可用而另一项不可用的情况。
 
 ## 概览
@@ -16,7 +16,7 @@ Mark Shot 根据当前桌面实际提供的协议选择后端，不依据发行�
 | Windows | GDI | 原生窗口 | 系统剪贴板：PNG、DIBV5、Unicode 文本 |
 
 在 Linux 上，会话类型决定使用的协议。Wayland 会话即使设置了 `DISPLAY` 也使用 Wayland，
-因为 Xwayland 无法获取 Wayland 桌面的画面。`MARK_SHOT_BACKEND` 和 `MARK_SHOT_CAPTURE`
+因为 Xwayland 无法获取 Wayland 桌面的画面。`MINI_SHOT_BACKEND` 和 `MINI_SHOT_CAPTURE`
 可以覆盖自动选择，见[配置](configuration.md#环境变量)。
 
 ## 功能对照
@@ -46,7 +46,7 @@ Mark Shot 根据当前桌面实际提供的协议选择后端，不依据发行�
 
 - 窗口几何信息来自 niri 或 Sway 的 IPC。其他合成器目前没有窗口数据来源，只能使用图像识别和手动框选。
 - 在 niri 上，活动窗口截图通过合成器自身的截图动作完成，该动作会写入剪贴板。
-  因此完成动作必须包含复制：`mark-shot -w -t c`。
+  因此完成动作必须包含复制：`mini-shot -w -t c`。
 - 在 niri 上，编辑器默认使用 layer-shell 覆盖层，见[桌面集成](desktop-integration.md#编辑器窗口类型)。
 
 ### KDE Plasma
@@ -62,9 +62,9 @@ Mark Shot 根据当前桌面实际提供的协议选择后端，不依据发行�
 - 首次截图时门户会弹出对话框，由用户选择显示器。截图成功后授权会被记住；失效的恢复令牌会自动重试，
   热插拔显示器在门户授权后读取。缺少 `zwp_linux_dmabuf` 或 `xdg-output` 的沙箱会话会自动回退到共享内存缓冲与
   `wl_output` 逻辑几何。
-- GNOME 不提供 layer-shell 和数据控制协议。Mark Shot 使用普通窗口，并通过 Xwayland 复制内容，
+- GNOME 不提供 layer-shell 和数据控制协议。Mini Shot 使用普通窗口，并通过 Xwayland 复制内容，
   因此剪贴板功能要求 Xwayland 可用。
-- 缺少 `wlr-layer-shell` 时，GNOME 多屏下的单显示器模式（`--monitor` 或 `[capture] freeze_scope = "cursor-screen"`）会默认使用第一个输出。Linux 安装包已将可选的 `mark-shot-pin@jswysnemc` GNOME Shell 扩展安装至 `/usr/share/gnome-shell/extensions/`（源码构建可执行 `scripts/install-gnome-pin-extension.sh`），启用后既可置顶贴图窗口，也能通过 D-Bus 查询当前光标所在的显示器。
+- 缺少 `wlr-layer-shell` 时，GNOME 多屏下的单显示器模式（`--monitor` 或 `[capture] freeze_scope = "cursor-screen"`）会默认使用第一个输出。Linux 安装包已将可选的 `mini-shot-pin@jswysnemc` GNOME Shell 扩展安装至 `/usr/share/gnome-shell/extensions/`（源码构建可执行 `scripts/install-gnome-pin-extension.sh`），启用后既可置顶贴图窗口，也能通过 D-Bus 查询当前光标所在的显示器。
 - GNOME 没有公开接口用于获取活动窗口和窗口几何信息，`-w` 与窗口吸附会报告不支持。
 - 托盘需要提供 StatusNotifierItem 的扩展。
 - GNOME Wayland 虚拟机回归覆盖门户截图、标注、贴图编辑、设置、录屏、长截图、快捷键，
@@ -93,8 +93,8 @@ Mark Shot 根据当前桌面实际提供的协议选择后端，不依据发行�
 报告缺陷时请附上以下信息：
 
 ```sh
-mark-shot --version
+mini-shot --version
 echo "$XDG_SESSION_TYPE $XDG_CURRENT_DESKTOP"
-mark-shot --list-displays
-mark-shot --debug-log /tmp/mark-shot.log     # 重现问题后附上该文件
+mini-shot --list-displays
+mini-shot --debug-log /tmp/mini-shot.log     # 重现问题后附上该文件
 ```

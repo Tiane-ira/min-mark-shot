@@ -1,6 +1,6 @@
 //! 【贴图测试】【边缘缩放】独立核对八方向固定边、等比缩放与原图导出
 
-use mark_shot::features::pinned_image::{
+use mini_shot::features::pinned_image::{
     model::PinnedImage,
     placement::Geometry,
     resize::{Edge, Resize},

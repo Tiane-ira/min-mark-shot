@@ -16,7 +16,7 @@ fn measure(size: (i32, i32), focus: bool, resize: bool) -> (Duration, Duration) 
     let bounds = Rect::from_xywh(0.0, 0.0, size.0 as f32, size.1 as f32).unwrap();
     state.selection.zone = Some(bounds);
     state.ui_hidden = true;
-    let large = std::env::var_os("MARK_SHOT_FOCUS_BENCH_LARGE").is_some();
+    let large = std::env::var_os("MINI_SHOT_FOCUS_BENCH_LARGE").is_some();
     let end = if large {
         (size.0 as f32 - 400.0, size.1 as f32 - 320.0)
     } else {

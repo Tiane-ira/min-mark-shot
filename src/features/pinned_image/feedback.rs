@@ -62,16 +62,6 @@ impl Feedback {
         );
     }
 
-    /// 【贴图微反馈】【复制文字】在复制识别文字或选中文本后展示简短完成胶囊
-    pub fn copied_text(&mut self) {
-        self.set_hud(
-            BadgeKind::Success,
-            "已复制文字",
-            "Text copied",
-            Duration::from_millis(1200),
-        );
-    }
-
     /// 【贴图微反馈】【旋转角度】按顺逆时针方向显示旋转微提示
     pub fn rotated(&mut self, clockwise: bool) {
         if clockwise {

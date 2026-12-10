@@ -4,7 +4,7 @@
 
 ## Taking a screenshot
 
-Run `mark-shot`. The screen freezes and a selection overlay appears.
+Run `mini-shot`. The screen freezes and a selection overlay appears.
 
 1. **Select.** Drag to draw a region. Hovering highlights the window or interface region under
    the pointer; click to accept it, or turn the scroll wheel to switch between the enclosing and
@@ -32,8 +32,8 @@ On older niri versions that omit exact tiled-window positions, horizontal custom
 `bar`, `dock` or `panel` namespace use a bounded estimate of their exclusive area. Explicit `top`
 and `bottom` names take priority; unnamed bars and panels assume the top, docks the bottom.
 If the estimate does not match your panel, override its edge and size in logical pixels:
-`env MARK_SHOT_NIRI_PANEL_EDGE=top MARK_SHOT_NIRI_PANEL_SIZE=52 mark-shot`.
-Use `MARK_SHOT_NIRI_PANEL_EDGE=none` to disable estimates. Exact positions reported by newer
+`env MINI_SHOT_NIRI_PANEL_EDGE=top MINI_SHOT_NIRI_PANEL_SIZE=52 mini-shot`.
+Use `MINI_SHOT_NIRI_PANEL_EDGE=none` to disable estimates. Exact positions reported by newer
 niri versions always take priority.
 
 ### Finishing
@@ -68,24 +68,24 @@ one run.
 
 | Command | Behaviour |
 | --- | --- |
-| `mark-shot` | Select a region, then edit |
-| `mark-shot -m` | Freeze only the monitor under the pointer |
-| `mark-shot --all-outputs` | Freeze the complete desktop |
-| `mark-shot --display NAME` | Use a specific output; repeat the option for several |
-| `mark-shot --fullscreen` | Open the editor with the whole capture selected |
-| `mark-shot -f` | Capture immediately without the editor |
-| `mark-shot -r` | Drag a region and finish as soon as the button is released |
-| `mark-shot -w` | Capture the active window |
-| `mark-shot -d 3` | Wait three seconds first; 0 to 60, fractions allowed |
-| `mark-shot picture.png` | Open an image file in the editor |
+| `mini-shot` | Select a region, then edit |
+| `mini-shot -m` | Freeze only the monitor under the pointer |
+| `mini-shot --all-outputs` | Freeze the complete desktop |
+| `mini-shot --display NAME` | Use a specific output; repeat the option for several |
+| `mini-shot --fullscreen` | Open the editor with the whole capture selected |
+| `mini-shot -f` | Capture immediately without the editor |
+| `mini-shot -r` | Drag a region and finish as soon as the button is released |
+| `mini-shot -w` | Capture the active window |
+| `mini-shot -d 3` | Wait three seconds first; 0 to 60, fractions allowed |
+| `mini-shot picture.png` | Open an image file in the editor |
 
 Without a scope option, all monitors are frozen. Set `freeze_scope = "cursor-screen"` in
 `[capture]` to freeze only the monitor under the pointer by default.
 
 Active window capture works on X11, KDE Wayland, niri and Windows. On niri the finish action must
-include copying, for example `mark-shot -w -t c`. `mark-shot --list-displays` prints the output names.
+include copying, for example `mini-shot -w -t c`. `mini-shot --list-displays` prints the output names.
 
-On Linux, launching Mark Shot while a capture is already open hands the new request to the
+On Linux, launching Mini Shot while a capture is already open hands the new request to the
 running instance instead of opening a second overlay.
 
 ### Multi-region capture
@@ -102,8 +102,8 @@ or disjoint selection on the frozen screen:
 
 ### Scrolling screenshots
 
-Run `mark-shot --scroll`, or press `Ctrl+Shift+S` after selecting a region. Scroll the content
-inside the highlighted selection at a steady pace; Mark Shot captures frames continuously, stitches
+Run `mini-shot --scroll`, or press `Ctrl+Shift+S` after selecting a region. Scroll the content
+inside the highlighted selection at a steady pace; Mini Shot captures frames continuously, stitches
 them into one long image, and shows both a detail view and the full stitched overview with live
 `+px` stitch increments in a borderless preview panel. Fixed headers and footers are kept once, and
 stitching keeps tracking cleanly over fixed desktop wallpapers, smooth gradients, frosted-glass blur,
@@ -114,13 +114,13 @@ overlap enough, a hint asks you to scroll back slowly.
 
 A pinned image is a small window that stays above other windows.
 
-On Wayland, opening the editor from a pin uses the full-screen editor and the same floating, movable toolbar as a capture while hiding the source pin and keeping its position and zoom on screen; finishing replaces the pinned image in place at its original position, zoom, and display scale, Save As writes a copy while keeping the source pin, and cancelling restores it. On X11 and Windows, or when editing an image file directly (`mark-shot FILE`), Mark Shot opens a single-toolbar window with minimize, maximize and close controls at its right (still hiding a source pin until editing ends).
+On Wayland, opening the editor from a pin uses the full-screen editor and the same floating, movable toolbar as a capture while hiding the source pin and keeping its position and zoom on screen; finishing replaces the pinned image in place at its original position, zoom, and display scale, Save As writes a copy while keeping the source pin, and cancelling restores it. On X11 and Windows, or when editing an image file directly (`mini-shot FILE`), Mini Shot opens a single-toolbar window with minimize, maximize and close controls at its right (still hiding a source pin until editing ends).
 
 | Start from | How |
 | --- | --- |
 | The editor | `Ctrl+P` or the pin button |
-| An image file | `mark-shot --pin-image FILE` |
-| The clipboard | `mark-shot --pin-clipboard` pins an image, formatted HTML/RTF or plain text; local images render and network or unreadable images become placeholders |
+| An image file | `mini-shot --pin-image FILE` |
+| The clipboard | `mini-shot --pin-clipboard` pins an image, formatted HTML/RTF or plain text; local images render and network or unreadable images become placeholders |
 
 | Gesture | Result |
 | --- | --- |
@@ -149,7 +149,7 @@ with borders. Container colours from applications such as code editors are kept.
 are never executed.
 
 Copying and saving always use the original pixels, regardless of the displayed size. Images copied
-from Mark Shot keep the device pixel ratio written into the PNG, so a screenshot taken at 125%
+from Mini Shot keep the device pixel ratio written into the PNG, so a screenshot taken at 125%
 pins at its original size. For images from other applications, including copied image files,
 `[pinned].clipboard_image_scale` chooses between the display scale (`auto` or `system`) and
 logical pixels (`1.0`). Text and HTML pins are rendered at the same scale so they stay sharp.
@@ -158,7 +158,7 @@ selection. The border and the always-on-top default are in `[pinned]`.
 
 ## Capture history
 
-Completed captures are recorded automatically. Open the history window with `mark-shot --history`
+Completed captures are recorded automatically. Open the history window with `mini-shot --history`
 or `Ctrl+H` in the editor. It shows thumbnails and a preview, and offers copy, pin, save as,
 edit again, delete and clear.
 
@@ -169,9 +169,9 @@ first. Cancelled captures are not recorded. Settings are in `[history]`, see
 ## QR codes and barcodes
 
 ```sh
-mark-shot --scan               # select a screen region
-mark-shot --scan image.png     # scan an image file
-mark-shot --scan-json image.png
+mini-shot --scan               # select a screen region
+mini-shot --scan image.png     # scan an image file
+mini-shot --scan-json image.png
 ```
 
 Results open in a window where the text can be selected and copied. `--scan-json` prints a JSON
@@ -193,10 +193,10 @@ Both buttons are in the action toolbar.
 `--capture-to` captures without any interface and prints a compact JSON report:
 
 ```sh
-mark-shot --capture-to ~/shot.png
-mark-shot --capture-to ~/shots --output-name build-42
-mark-shot --capture-to ~/shot.png --region 100,100,800,600
-mark-shot --capture-to ~/shot.png --display DP-1 --include-cursor
+mini-shot --capture-to ~/shot.png
+mini-shot --capture-to ~/shots --output-name build-42
+mini-shot --capture-to ~/shot.png --region 100,100,800,600
+mini-shot --capture-to ~/shot.png --display DP-1 --include-cursor
 ```
 
 `--region` takes global logical coordinates as `X,Y,WIDTH,HEIGHT`.
@@ -204,7 +204,7 @@ mark-shot --capture-to ~/shot.png --display DP-1 --include-cursor
 ## Command-line reference
 
 ```text
-mark-shot [OPTIONS] [IMAGE]
+mini-shot [OPTIONS] [IMAGE]
 ```
 
 **Capture and editing**

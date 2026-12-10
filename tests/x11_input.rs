@@ -2,7 +2,7 @@
 
 #![cfg(target_os = "linux")]
 
-use mark_shot::{
+use mini_shot::{
     backend::{ScreenOverlay, x11},
     types::{
         OverlayEvent,
@@ -133,7 +133,7 @@ impl RunningServer {
             let mut server = xim::x11rb::X11rbServer::init(
                 &connection,
                 screen,
-                "mark-shot-test",
+                "mini-shot-test",
                 xim::ALL_LOCALES,
             )
             .unwrap();
@@ -213,13 +213,13 @@ fn key(display: &x11::connection::Display, detail: u8) {
 
 /// 【X11输入回归】【完整协议】验证中文候选更新与确认、未处理键回退和取消后旧正文不再接收输入，无参数
 #[test]
-#[ignore = "requires isolated Xvfb and XMODIFIERS=@im=mark-shot-test"]
+#[ignore = "requires isolated Xvfb and XMODIFIERS=@im=mini-shot-test"]
 fn xim_preedit_commit_and_fallback_follow_the_current_text_target() {
     assert_eq!(
-        std::env::var("MARK_SHOT_TEST_X11_DISPLAY").unwrap(),
+        std::env::var("MINI_SHOT_TEST_X11_DISPLAY").unwrap(),
         std::env::var("DISPLAY").unwrap()
     );
-    assert_eq!(std::env::var("XMODIFIERS").unwrap(), "@im=mark-shot-test");
+    assert_eq!(std::env::var("XMODIFIERS").unwrap(), "@im=mini-shot-test");
     assert!(std::env::var_os("WAYLAND_DISPLAY").is_none());
     let server = RunningServer::start();
     let display = x11::connection::Display::connect().unwrap();

@@ -1,7 +1,7 @@
 //! 【线条测试】【定点与变换】验证外部控制点、端点、全骨架移动、缩放、旋转和完整编辑损坏范围
 
-use mark_shot::features::line::{LineSkeleton, LineStyle, drag, draw, polyline::distance};
-use mark_shot::types::SelectionHandle;
+use mini_shot::features::line::{LineSkeleton, LineStyle, drag, draw, polyline::distance};
+use mini_shot::types::SelectionHandle;
 use tiny_skia::Rect;
 
 /// 【线条测试】【固定骨架】返回两个端点及一个外部控制点的骨架和实际正文边界
@@ -81,9 +81,9 @@ fn thin_lines_prioritize_endpoints_and_keep_outer_resize_and_rotation_hits() {
 fn rotation_handle_stays_separate_from_an_external_curve_control() {
     let mut line = LineSkeleton::new((215.0, 535.0), (450.0, 535.0)).unwrap();
     line.controls.push((330.0, 455.0));
-    let bounds = mark_shot::features::arrow::path::outline(
+    let bounds = mini_shot::features::arrow::path::outline(
         &line,
-        mark_shot::features::arrow::ArrowStyle::Fletched,
+        mini_shot::features::arrow::ArrowStyle::Fletched,
         LineStyle::Solid,
         3.0,
     )

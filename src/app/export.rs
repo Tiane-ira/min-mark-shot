@@ -2,34 +2,6 @@
 
 use super::*;
 
-/// Undo and redo can change what the panels show, so refresh is needed
-pub(super) fn refresh_panels_after_history(editor_state: &mut EditorState, dirty_mask: &mut u32) {
-    panels::settings::update_settings_panel(editor_state, dirty_mask);
-    editor_state.settings_panel.dirty = true;
-    let sp_mon = editor_state.settings_panel.monitor_idx;
-    if let Some(rect) = editor_state.settings_panel.rect() {
-        editor_state.damage_local(sp_mon, rect);
-    }
-    mark_dirty(dirty_mask, sp_mon);
-
-    if !editor_state.color_popover.open {
-        return;
-    }
-
-    // checks is it for outline or text color
-    if crate::editor::edits::active_annotation_idx(editor_state).is_some() {
-        let color = panels::settings::swatch_color(editor_state, editor_state.color_popover.target);
-        editor_state.color_popover.select_color(color);
-    }
-    panels::color::update_color_popover(editor_state, dirty_mask);
-    editor_state.color_popover.dirty = true;
-    let cp_mon = editor_state.color_popover.monitor_idx;
-    if let Some(rect) = editor_state.color_popover.rect() {
-        editor_state.damage_local(cp_mon, rect);
-    }
-    mark_dirty(dirty_mask, cp_mon);
-}
-
 pub fn selection_render_info(
     selection: &Option<Rect>,
     prev_selection: &Option<Rect>,

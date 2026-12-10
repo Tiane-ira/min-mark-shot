@@ -435,7 +435,7 @@ fn actual_input_routes_match_frozen_qt_size_and_scroll_traces() {
         }
         measured.push(serde_json::json!({"name": name, "points": points, "defaults": defaults, "remainders": remainders, "list_values": rows}));
     }
-    if let Ok(path) = std::env::var("MARK_SHOT_SIZE_TRACE_DIR") {
+    if let Ok(path) = std::env::var("MINI_SHOT_SIZE_TRACE_DIR") {
         std::fs::create_dir_all(&path).unwrap();
         std::fs::write(
             std::path::Path::new(&path).join("native-traces.json"),

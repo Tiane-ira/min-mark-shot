@@ -12,7 +12,7 @@ use super::Reporter;
 /// 【系统托盘】【共享图标】无参数，将项目SVG栅格化为两种平台共用的32像素图标，返回解码结果
 fn icon() -> Result<tiny_skia::Pixmap, String> {
     let tree = usvg::Tree::from_str(
-        include_str!("../../../../assets/hicolor/scalable/apps/mark-shot.svg"),
+        include_str!("../../../../assets/hicolor/scalable/apps/mini-shot.svg"),
         &usvg::Options::default(),
     )
     .map_err(|error| error.to_string())?;

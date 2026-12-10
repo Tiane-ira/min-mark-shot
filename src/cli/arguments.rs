@@ -79,6 +79,7 @@ pub enum Command {
     ListDisplays,
     PinFile(PathBuf),
     PinClipboard,
+    Settings,
     Internal { kind: String, args: Vec<String> },
 }
 
@@ -220,6 +221,7 @@ pub fn parse(values: impl IntoIterator<Item = OsString>, started: Instant) -> Ap
     let list_displays = args.contains("--list-displays");
     let pin_image = path(&mut args, "--pin-image")?;
     let pin_clipboard = args.contains("--pin-clipboard");
+    let settings = args.contains("--settings");
     let full = args.contains(["-f", "--full"]);
     let window = args.contains(["-w", "--window"]);
     let quick_region = args.contains(["-r", "--select-region"]);
@@ -292,6 +294,7 @@ pub fn parse(values: impl IntoIterator<Item = OsString>, started: Instant) -> Ap
         list_displays,
         pin_image.is_some(),
         pin_clipboard,
+        settings,
     ]
     .into_iter()
     .filter(|enabled| *enabled)
@@ -339,6 +342,8 @@ pub fn parse(values: impl IntoIterator<Item = OsString>, started: Instant) -> Ap
         Command::PinFile(path)
     } else if pin_clipboard {
         Command::PinClipboard
+    } else if settings {
+        Command::Settings
     } else {
         Command::Editor(Launch {
             mode,
@@ -404,5 +409,28 @@ mod delay_tests {
             };
             assert_eq!(launch.shot_at, now.checked_add(duration));
         }
+    }
+
+    #[test]
+    fn settings_command_parses_and_rejects_capture_combinations() {
+        let parsed = parse([OsString::from("--settings")], Instant::now()).unwrap();
+        assert!(matches!(parsed.command, Command::Settings));
+        assert!(
+            parse(
+                [OsString::from("--settings"), OsString::from("--fullscreen")],
+                Instant::now()
+            )
+            .is_err()
+        );
+        assert!(
+            parse(
+                [
+                    OsString::from("--settings"),
+                    OsString::from("--pin-clipboard")
+                ],
+                Instant::now()
+            )
+            .is_err()
+        );
     }
 }

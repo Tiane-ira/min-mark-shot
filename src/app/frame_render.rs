@@ -194,11 +194,19 @@ pub(super) fn render_monitor(
 
     let offset = editor_state.placements[i].offset();
     let scale = editor_state.placements[i].scale;
-    if editor_state.region_rendering.enabled
-        && !editor_state.region_rendering.baked_background
-        && selection_dirty
-    {
-        dirty_rect = None;
+    if selection_dirty && let Some(ref mut rect) = dirty_rect {
+        let border_width = crate::config::get().selection.border_width;
+        let pad = (border_width * 2.0 + 10.0).max(12.0);
+        for candidate in [local_sel.as_ref(), prev_local.as_ref()]
+            .into_iter()
+            .flatten()
+        {
+            if let Some(expanded) = crate::editor::dirty::expand_rect(candidate, pad)
+                && let Some(joined) = rect.join(&expanded)
+            {
+                *rect = joined;
+            }
+        }
     }
     let text_caret_visible = super::text_caret::visible(editor_state);
 
@@ -361,4 +369,72 @@ pub(super) fn clear_frame_state(
         editor_state.filter_popover.dirty = false;
     }
     *dirty_mask = 0;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::region_rendering_test_support as support;
+    use crate::tools::Tool;
+    use crate::types::MouseButton;
+
+    #[test]
+    fn selection_drag_native_scene_keeps_bounded_damage_and_pixel_parity() {
+        for scale in [1.0, 1.25] {
+            let mut actual = support::editor(scale, true);
+            let mut expected = support::editor(scale, true);
+            for state in [&mut actual, &mut expected] {
+                state.ui_hidden = true;
+                state.selected_tool = Tool::Selection;
+                state.selection.zone = None;
+                state.selection.prev_zone = None;
+                state.region_rendering.native_scene = true;
+                state.region_rendering.baked_background = false;
+                support::paint(state, None, false);
+                support::finish_frame(state);
+            }
+            support::equal(&actual.canvas[0], &expected.canvas[0], "initial");
+
+            let mut dirty_a = 0u32;
+            let mut dirty_e = 0u32;
+            support::pointer(&mut actual, (120.0, 90.0), Some((MouseButton::Left, true)), &mut dirty_a);
+            support::pointer(&mut expected, (120.0, 90.0), Some((MouseButton::Left, true)), &mut dirty_e);
+            support::paint(&mut actual, None, false);
+            support::paint(&mut expected, None, false);
+            support::finish_frame(&mut actual);
+            support::finish_frame(&mut expected);
+
+            let mut dimmed_actual = actual.selection.prev_zone;
+            for pos in [(220.0, 180.0), (280.0, 230.0)] {
+                dirty_a = 0;
+                dirty_e = 0;
+                support::pointer(&mut actual, pos, None, &mut dirty_a);
+                support::pointer(&mut expected, pos, None, &mut dirty_e);
+
+                let area = actual
+                    .monitor_dirty_rect(0)
+                    .expect("selection drag should yield bounded dirty rect");
+                let frame = Frame {
+                    active_text_id: None,
+                    current_color: tiny_skia::Color::BLACK,
+                    outline_color: tiny_skia::Color::TRANSPARENT,
+                    annotations_hidden: false,
+                };
+                let damage = render_monitor(&mut actual, 0, &frame, Some(area), &mut dimmed_actual)
+                    .expect("selection drag must produce Some(damage)");
+                let full_w = actual.canvas[0].width();
+                let full_h = actual.canvas[0].height();
+                assert!(
+                    damage.2 < full_w && damage.3 < full_h,
+                    "expected bounded damage < {full_w}x{full_h}, got {damage:?}"
+                );
+                support::finish_frame(&mut actual);
+
+                support::paint(&mut expected, None, false);
+                support::finish_frame(&mut expected);
+
+                support::equal(&actual.canvas[0], &expected.canvas[0], "selection drag");
+            }
+        }
+    }
 }

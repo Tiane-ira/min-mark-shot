@@ -1,6 +1,6 @@
 //! 【文字属性测试】【实际几何】使用原版 ShotWindow 控件记录验证属性栏和字体弹层尺寸，不以手写参考替代实际控件
 
-use mark_shot::ui::{
+use mini_shot::ui::{
     font_panel::layout::FontLayout,
     text_properties::layout::{Control, TextLayout},
 };

@@ -12,11 +12,11 @@ struct Tray {
 impl ksni::Tray for Tray {
     /// 【系统托盘】【稳定身份】无参数，返回同一应用的稳定标识
     fn id(&self) -> String {
-        "mark-shot".into()
+        "mini-shot".into()
     }
     /// 【系统托盘】【可见标题】无参数，返回应用名称
     fn title(&self) -> String {
-        "Mark Shot".into()
+        "Mini Shot".into()
     }
     /// 【系统托盘】【实际图标】无参数，返回内嵌图标的网络字节序ARGB像素
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {

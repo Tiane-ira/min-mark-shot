@@ -54,7 +54,7 @@ impl SessionPath {
         if compositor_identity <= 0 {
             return Err("single-instance compositor identity is invalid".into());
         }
-        let directory = root.join("mark-shot-instance");
+        let directory = root.join("mini-shot-instance");
         match DirBuilder::new().mode(0o700).create(&directory) {
             Ok(()) => {}
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}

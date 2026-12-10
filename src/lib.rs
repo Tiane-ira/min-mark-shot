@@ -1,7 +1,7 @@
 //! Linux Wayland/X11 与 Windows 原生轻量截图工具
 
 #[cfg(not(any(target_os = "linux", target_os = "windows")))]
-compile_error!("mark-shot supports Linux Wayland and Windows");
+compile_error!("mini-shot supports Linux Wayland and Windows");
 
 pub mod app;
 pub mod backend;

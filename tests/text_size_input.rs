@@ -1,6 +1,6 @@
 //! 【字号输入测试】【实际探针对照】期望序列来自原版 Qt 控件探针，区分画布、滑条、数字框和字体列表
 
-use mark_shot::{
+use mini_shot::{
     features::text::size_input::SizeInput,
     types::{ScrollAxis, ScrollDirection, ScrollEvent, ScrollSource},
 };

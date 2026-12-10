@@ -32,7 +32,7 @@ struct State {
 pub(super) fn serve(primary: bool) -> Result<(), Box<dyn std::error::Error>> {
     let root = dirs::cache_dir()
         .ok_or("clipboard cache directory is unavailable")?
-        .join("mark-shot/clipboard");
+        .join("mini-shot/clipboard");
     let image = Arc::new(ImageSource::receive(io::stdin().lock(), &root)?);
     let connection = Connection::connect_to_env()?;
     let (globals, mut queue) = registry_queue_init::<State>(&connection)?;

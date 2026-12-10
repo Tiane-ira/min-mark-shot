@@ -80,7 +80,7 @@ pub(crate) fn directory(config: &Path) -> io::Result<PathBuf> {
     let identity = session_identity(config, |key| std::env::var_os(key))?;
     let root = dirs::cache_dir()
         .ok_or_else(|| io::Error::other("cache directory unavailable"))?
-        .join("mark-shot/desktop")
+        .join("mini-shot/desktop")
         .join(format!("{identity:016x}"));
     std::fs::create_dir_all(&root)?;
     #[cfg(unix)]

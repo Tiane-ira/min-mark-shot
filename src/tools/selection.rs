@@ -123,7 +123,7 @@ impl ToolBehavior for SelectionTool {
     }
 
     /// 【选区工具】【拖动更新】按 state 和 global 更新选区，dirty_mask 返回首次拖动隐藏起始界面的损坏范围，无返回值
-    fn on_move(&self, state: &mut EditorState, global: (f64, f64), dirty_mask: &mut u32) {
+    fn on_move(&self, state: &mut EditorState, global: (f64, f64), _dirty_mask: &mut u32) {
         if state.selection_locked() {
             return;
         }

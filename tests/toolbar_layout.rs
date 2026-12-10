@@ -1,6 +1,6 @@
 //! 【工具栏测试】【原版排版】验证主副栏分组、横纵排列、窄屏适配与共享命中区域
 
-use mark_shot::{
+use mini_shot::{
     tools::Tool,
     ui::{
         panel::UiPanel,
@@ -65,7 +65,7 @@ fn original_main_toolbar_groups_are_preserved() {
         Toolbar::actions()
             .items
             .contains(&ToolbarItem::Button(ToolbarButton::Finish(
-                mark_shot::types::Finish::Copy
+                mini_shot::types::Finish::Copy
             )))
     );
     assert_eq!(main.size.1, 42.0);

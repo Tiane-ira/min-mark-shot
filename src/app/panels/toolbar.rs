@@ -31,28 +31,32 @@ pub fn update_toolbar(state: &mut EditorState, dirty: &mut u32) {
     let old_side = state.action_toolbar.rect();
     let old_side_monitor = state.action_toolbar.monitor_idx;
     let main_layout = state.toolbar.arrange(available);
-    let selection = state.selection.zone.and_then(|rect| {
-        state
-            .canvas_local_rect(rect, monitor)
-            .and_then(|rect| rect.intersect(&state.placements[monitor].rect()?))
-    });
-    let dock_positions = docked.then(|| {
-        super::toolbar_docking::positions(
-            dock,
-            (bounds.0 as f32, bounds.1 as f32),
-            state.toolbar.size,
-            None,
-        )
-    });
-    let main_position = dock_positions
-        .map(|positions| positions.0)
-        .or(state.toolbar.user_position)
-        .unwrap_or_else(|| {
-            let rect = selection.unwrap_or_else(|| {
-                Rect::from_xywh(0.0, 0.0, bounds.0 as f32, bounds.1 as f32).unwrap()
-            });
-            main_position(state, monitor, rect, state.toolbar.size, bounds)
+    let main_position = if hidden {
+        state.toolbar.position
+    } else {
+        let selection = state.selection.zone.and_then(|rect| {
+            state
+                .canvas_local_rect(rect, monitor)
+                .and_then(|rect| rect.intersect(&state.placements[monitor].rect()?))
         });
+        let dock_positions = docked.then(|| {
+            super::toolbar_docking::positions(
+                dock,
+                (bounds.0 as f32, bounds.1 as f32),
+                state.toolbar.size,
+                None,
+            )
+        });
+        dock_positions
+            .map(|positions| positions.0)
+            .or(state.toolbar.user_position)
+            .unwrap_or_else(|| {
+                let rect = selection.unwrap_or_else(|| {
+                    Rect::from_xywh(0.0, 0.0, bounds.0 as f32, bounds.1 as f32).unwrap()
+                });
+                main_position(state, monitor, rect, state.toolbar.size, bounds)
+            })
+    };
     place(&mut state.toolbar, monitor, main_position, bounds, hidden);
     place(&mut state.action_toolbar, monitor, (0.0, 0.0), bounds, true);
     state.action_toolbar.hovered = None;
@@ -86,7 +90,7 @@ pub fn update_toolbar(state: &mut EditorState, dirty: &mut u32) {
         &mut state.damage_rects,
         dirty,
     );
-    let hovered = if state.toolbar.monitor_idx == state.input.pointer.monitor_idx {
+    let hovered = if !hidden && state.toolbar.monitor_idx == state.input.pointer.monitor_idx {
         state.toolbar.hit_test(state.input.pointer.local).1
     } else {
         None

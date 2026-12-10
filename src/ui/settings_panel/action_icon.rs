@@ -23,7 +23,7 @@ pub(super) fn draw(
     painter: &mut Painter<'_>,
     panel: &SettingsPanel,
     action: SettingsAction,
-    svg: &'static str,
+    _svg: &'static str,
     rect: Rect,
     is_hovered: bool,
     is_selected: bool,
@@ -75,9 +75,6 @@ pub(super) fn draw(
         (rect.width() - 18.0).max(1.0),
         rect.height(),
     );
-    let icon_size = (action.icon_size() * crate::ui::toolbar::metrics::properties_scale())
-        .min(rect.width() - 8.0)
-        .min(rect.height() - 6.0);
 
     // 2. 按具体工具绘制实时样式缩略或动作图标
     match action {
@@ -100,16 +97,6 @@ pub(super) fn draw(
                 };
                 line_properties::preview(painter, kind, index, preview, tint.color());
             }
-        }
-        _ => {
-            painter.icon(
-                svg,
-                icon_size,
-                rect.left() + (rect.width() - icon_size) * 0.5,
-                rect.top() + (rect.height() - icon_size) * 0.5,
-                tint,
-            );
-            return;
         }
     }
 

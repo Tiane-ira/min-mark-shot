@@ -1,7 +1,7 @@
 //! 【光标放大区测试】【原图读数】验证边缘像素居中、实际色块与分数缩放下的完整绘制范围
 
 use cosmic_text::SwashCache;
-use mark_shot::{
+use mini_shot::{
     renderer::Painter,
     types::Capture,
     ui::magnifier::{draw_magnifier, magnifier_rect, sample_pixel, size},
@@ -26,7 +26,7 @@ fn capture(dimensions: (u32, u32), point: (u32, u32), scale: f32) -> Capture {
 fn render(capture: &Capture, cursor: (f32, f32)) -> (Pixmap, Rect) {
     let scale = capture.scale;
     let mut pixels = Pixmap::new((400.0 * scale) as u32, (300.0 * scale) as u32).unwrap();
-    let mut fonts = mark_shot::fonts::bundled();
+    let mut fonts = mini_shot::fonts::bundled();
     let mut cache = SwashCache::new();
     draw_magnifier(
         &mut Painter::new(&mut pixels)

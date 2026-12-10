@@ -1,6 +1,6 @@
 //! 【字段输入法测试】【原版模型】通过实际 Qt 样本核验单行正文和局部撤销，宿主确认动作另由生产路由验证
 
-use mark_shot::{
+use mini_shot::{
     types::text_input::{Edit, Preedit, Replacement},
     ui::text_field::{LineEditState, validation::Rule},
 };

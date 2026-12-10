@@ -61,17 +61,6 @@ pub(crate) fn log_level() -> Option<String> {
         .and_then(Clone::clone)
 }
 
-/// 【应用设置】【命令行来源】按 path 返回该字段是否受显式启动参数覆盖，不读取配置文件
-pub(crate) fn contains(path: &str) -> bool {
-    OVERRIDES.get().is_some_and(|overrides| match path {
-        "notifications.enabled" => overrides.notifications.is_some(),
-        "log.level" => overrides.level.is_some(),
-        "log.path" => overrides.path.is_some(),
-        "general.overlay" => overrides.overlay.is_some(),
-        _ => false,
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

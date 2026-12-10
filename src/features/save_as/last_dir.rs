@@ -13,7 +13,7 @@ fn state_path() -> Option<PathBuf> {
     let identity = crc32fast::hash(config.to_string_lossy().as_bytes());
     let root = dirs::state_dir().or_else(dirs::data_local_dir)?;
     Some(
-        root.join("mark-shot/save-as-last-dir")
+        root.join("mini-shot/save-as-last-dir")
             .join(format!("{identity:08x}.json")),
     )
 }

@@ -1,7 +1,7 @@
 pub(super) const HELP: &str = "\
-Mark Shot - native Rust screenshot editor for Linux X11, Wayland and Windows
+Mini Shot - native Rust screenshot editor for Linux X11, Wayland and Windows
 
-Usage: mark-shot [OPTIONS]
+Usage: mini-shot [OPTIONS]
 
 Capture and editing:
   --all-outputs, --all-output   Capture the complete desktop
@@ -31,8 +31,9 @@ Pinning:
   --pin-clipboard               Pin a clipboard image
 
 Configuration and diagnostics:
+  --settings                    Open the settings window
   --background                  Run configured tray and global shortcuts until quit
-  --config FILE                 Override ~/.config/mark-shot/config.toml
+  --config FILE                 Override ~/.config/mini-shot/config.toml
   --print-default-config        Print the complete default configuration
   --debug / --no-debug          Enable or disable diagnostic logging
   --debug-log FILE              Write diagnostics to a chosen file

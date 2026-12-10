@@ -26,9 +26,9 @@ impl WindowContent for Content {
 
 /// 【X11窗口缩放测试】【实际表面】无参数，在私有显示验证一百二十 DPI 下的窗口、最小尺寸与绘制比例，无返回值
 #[test]
-#[ignore = "requires MARK_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
+#[ignore = "requires MINI_SHOT_TEST_X11_DISPLAY on an isolated X11 server"]
 fn fractional_density_scales_settings_surface_and_minimum_size() {
-    let name = std::env::var("MARK_SHOT_TEST_X11_DISPLAY").unwrap();
+    let name = std::env::var("MINI_SHOT_TEST_X11_DISPLAY").unwrap();
     assert_eq!(std::env::var("DISPLAY").unwrap(), name);
     let mut display = Display::connect().unwrap();
     display.ui_scale = 1.25;
@@ -38,7 +38,7 @@ fn fractional_density_scales_settings_surface_and_minimum_size() {
         display.clone(),
         WindowSpec {
             title: "Density test".into(),
-            app_id: "mark-shot-test".into(),
+            app_id: "mini-shot-test".into(),
             size: (200, 100),
             minimum: (100, 50),
         },

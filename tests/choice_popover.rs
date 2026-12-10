@@ -1,6 +1,6 @@
-use mark_shot::keys::Key;
-use mark_shot::ui::choice_popover::{ChoiceEvent, ChoiceOption, ChoicePopover};
-use mark_shot::ui::panel::{AnimatedPanel, UiPanel};
+use mini_shot::keys::Key;
+use mini_shot::ui::choice_popover::{ChoiceEvent, ChoiceOption, ChoicePopover};
+use mini_shot::ui::panel::{AnimatedPanel, UiPanel};
 
 /// 【选择测试】【面板构造】返回包含 24 个条目的已显示面板，固定显示器本地偏移
 fn panel() -> ChoicePopover {

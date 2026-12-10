@@ -41,13 +41,13 @@ mod tests {
             WindowsAndMessaging::{MINMAXINFO, SendMessageW, WM_GETMINMAXINFO},
         };
         assert_eq!(
-            std::env::var("MARK_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
+            std::env::var("MINI_SHOT_PRIVATE_WINDOWS_TEST").as_deref(),
             Ok("1")
         );
         enable_dpi().unwrap();
         let window = Window::new(
             WindowOptions {
-                title: "Mark Shot minimum size test".into(),
+                title: "Mini Shot minimum size test".into(),
                 bounds: Bounds {
                     left: 100,
                     top: 100,
@@ -66,7 +66,7 @@ mod tests {
         let mut limits: MINMAXINFO = unsafe { std::mem::zeroed() };
         let dpi = unsafe { GetDpiForWindow(window.handle() as _) };
         assert!(dpi > 0);
-        if let Ok(expected) = std::env::var("MARK_SHOT_TEST_EXPECTED_DPI") {
+        if let Ok(expected) = std::env::var("MINI_SHOT_TEST_EXPECTED_DPI") {
             assert_eq!(
                 dpi,
                 expected.parse::<u32>().unwrap(),

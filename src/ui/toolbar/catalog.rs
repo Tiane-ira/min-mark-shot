@@ -76,6 +76,7 @@ pub const ENTRIES: &[Entry] = &[
     entry!("copy", Button::Finish(Finish::Copy), "复制截图", "Copy"),
     entry!("save", Button::Finish(Finish::Save), "保存截图", "Save"),
     entry!("save_as", Button::SaveAs, "另存为", "Save as"),
+    entry!("settings", Button::Settings, "设置", "Settings"),
     entry!("cancel", Button::Cancel, "关闭截图", "Close capture"),
 ];
 

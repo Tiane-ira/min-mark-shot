@@ -51,6 +51,11 @@ pub fn run(editor_state: &mut EditorState, action: Action, dirty_mask: &mut u32)
             editor_state.save_as_requested = true;
         }
         Action::SaveAs => {}
+        Action::Settings if !busy && editor_state.ann_drag.is_none() => {
+            editor_state.open_settings = true;
+            editor_state.cancel = true;
+        }
+        Action::Settings => {}
         Action::Cancel => {
             if editor_state.ann_drag.as_ref().is_some_and(|drag| {
                 matches!(

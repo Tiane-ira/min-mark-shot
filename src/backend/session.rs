@@ -12,7 +12,7 @@ impl Session {
     /// 【Linux会话】【环境连接】无参数，按显式选择和会话变量连接真实显示服务，返回连接错误
     pub fn connect_to_env() -> crate::AppResult<Self> {
         let backend = select(
-            &std::env::var("MARK_SHOT_BACKEND").unwrap_or_default(),
+            &std::env::var("MINI_SHOT_BACKEND").unwrap_or_default(),
             &std::env::var("XDG_SESSION_TYPE").unwrap_or_default(),
             std::env::var_os("WAYLAND_DISPLAY").is_some(),
             std::env::var_os("WAYLAND_SOCKET").is_some(),
@@ -38,7 +38,7 @@ fn select(
         "x11" => return Ok("x11"),
         "wayland" => return Ok("wayland"),
         "" | "auto" => {}
-        _ => return Err("MARK_SHOT_BACKEND must be auto, x11 or wayland".into()),
+        _ => return Err("MINI_SHOT_BACKEND must be auto, x11 or wayland".into()),
     }
     if socket || wayland && session != "x11" {
         Ok("wayland")

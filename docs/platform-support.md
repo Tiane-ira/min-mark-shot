@@ -2,7 +2,7 @@
 
 **English** | [简体中文](zh-CN/platform-support.md)
 
-Mark Shot chooses its backends from the protocols the running desktop actually offers, not from
+Mini Shot chooses its backends from the protocols the running desktop actually offers, not from
 the name of the distribution or desktop. Capturing pixels, listing windows and keeping a window on
 top are separate capabilities, so one can work where another does not.
 
@@ -17,8 +17,8 @@ top are separate capabilities, so one can work where another does not.
 | Windows | GDI | Native window | System clipboard: PNG, DIBV5, Unicode text |
 
 On Linux the session type decides the protocol. A Wayland session uses Wayland even when
-`DISPLAY` is set, because Xwayland cannot see the Wayland desktop. `MARK_SHOT_BACKEND` and
-`MARK_SHOT_CAPTURE` override the choice, see
+`DISPLAY` is set, because Xwayland cannot see the Wayland desktop. `MINI_SHOT_BACKEND` and
+`MINI_SHOT_CAPTURE` override the choice, see
 [Configuration](configuration.md#environment-variables).
 
 ## Feature matrix
@@ -51,7 +51,7 @@ desktop-specific source.
 - Window geometry comes from the niri or Sway IPC. Other compositors have no window source yet and
   rely on image-based detection and manual selection.
 - On niri the active window capture goes through the compositor's own screenshot action, which
-  writes to the clipboard. The finish action must therefore include copy: `mark-shot -w -t c`.
+  writes to the clipboard. The finish action must therefore include copy: `mini-shot -w -t c`.
 - The editor uses a layer-shell overlay on niri by default, see
   [Desktop integration](desktop-integration.md#editor-window-type).
 
@@ -69,13 +69,13 @@ desktop-specific source.
   after a successful capture; stale restore tokens are retried automatically and hot-plugged
   monitors are queried after portal authorization. Sandbox sessions without `zwp_linux_dmabuf` or
   `xdg-output` fall back cleanly to shared-memory buffers and logical `wl_output` geometry.
-- GNOME does not offer layer-shell or data-control. Mark Shot uses a normal window and copies
+- GNOME does not offer layer-shell or data-control. Mini Shot uses a normal window and copies
   through Xwayland, so Xwayland must be available for clipboard support.
 - Without `wlr-layer-shell`, single-monitor capture (`--monitor` or `[capture] freeze_scope = "cursor-screen"`)
   defaults to the first output on multi-monitor GNOME setups. Linux packages install the optional
-  `mark-shot-pin@jswysnemc` GNOME Shell extension under `/usr/share/gnome-shell/extensions/` (or
+  `mini-shot-pin@jswysnemc` GNOME Shell extension under `/usr/share/gnome-shell/extensions/` (or
   install from source via `scripts/install-gnome-pin-extension.sh`); enabling it raises pin windows
-  and lets Mark Shot query the pointer's monitor via D-Bus.
+  and lets Mini Shot query the pointer's monitor via D-Bus.
 - There is no public interface for the active window or for window geometry, so `-w` and window
   snapping report that they are unsupported.
 - The tray needs an extension that provides StatusNotifierItem.
@@ -107,8 +107,8 @@ desktop-specific source.
 Include the following in a bug report:
 
 ```sh
-mark-shot --version
+mini-shot --version
 echo "$XDG_SESSION_TYPE $XDG_CURRENT_DESKTOP"
-mark-shot --list-displays
-mark-shot --debug-log /tmp/mark-shot.log     # reproduce the problem, then attach the file
+mini-shot --list-displays
+mini-shot --debug-log /tmp/mini-shot.log     # reproduce the problem, then attach the file
 ```

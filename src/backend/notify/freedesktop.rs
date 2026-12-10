@@ -14,7 +14,7 @@ use zbus::{Connection, proxy};
 use crate::backend::Notifier;
 use crate::backend::notify::{Notification, temp};
 
-const APP_NAME: &str = "mark-shot";
+const APP_NAME: &str = "mini-shot";
 const THUMB: u32 = 256;
 
 #[proxy(
@@ -135,7 +135,7 @@ impl Notifier for FreedesktopNotifier {
         }
 
         proxy
-            .notify(APP_NAME, 0, "mark-shot", n.summary, &body, &[], hints, -1)
+            .notify(APP_NAME, 0, "mini-shot", n.summary, &body, &[], hints, -1)
             .await?;
         Ok(())
     }

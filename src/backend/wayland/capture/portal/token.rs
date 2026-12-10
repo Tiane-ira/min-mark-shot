@@ -4,12 +4,12 @@ use std::{fs, path::PathBuf};
 
 /// 【Portal捕获】【令牌路径】返回当前状态目录中的恢复令牌路径，无参数
 fn token_path() -> Option<PathBuf> {
-    Some(dirs::state_dir()?.join("mark-shot").join("token"))
+    Some(dirs::state_dir()?.join("mini-shot").join("token"))
 }
 
 /// 【Portal捕获】【旧令牌路径】返回旧配置目录中的恢复令牌路径，无参数
 fn legacy_token_path() -> Option<PathBuf> {
-    Some(dirs::config_dir()?.join("mark-shot").join("token"))
+    Some(dirs::config_dir()?.join("mini-shot").join("token"))
 }
 
 /// 【Portal捕获】【读取授权】优先读取当前状态目录，再兼容旧目录，返回已有恢复令牌，无参数

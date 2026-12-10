@@ -291,4 +291,9 @@ pub trait WindowContent {
     fn cursor(&self, _position: (f64, f64)) -> WindowCursor {
         WindowCursor::Default
     }
+
+    /// 【原生窗口】【按键捕捉】当前内容是否正在录制快捷键组合；为 true 时跳过全局主题切换拦截
+    fn capturing_keys(&self) -> bool {
+        false
+    }
 }
