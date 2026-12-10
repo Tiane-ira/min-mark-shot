@@ -59,7 +59,7 @@ fn right_click_on_action_button_does_not_activate_or_leak_to_canvas() {
     select_tool(&mut state, Tool::Pen, &mut dirty);
     let region = state.selection.zone;
     let index = state
-        .action_toolbar
+        .toolbar
         .items
         .iter()
         .position(|item| {
@@ -69,7 +69,7 @@ fn right_click_on_action_button_does_not_activate_or_leak_to_canvas() {
             )
         })
         .unwrap();
-    let panel = &state.action_toolbar;
+    let panel = &state.toolbar;
     let cell = panel.cell(index).unwrap();
     let point = (
         f64::from(panel.render_pos.0 + cell.left() + cell.width() / 2.0),
@@ -114,7 +114,7 @@ fn toolbar_buttons_require_left_release_on_the_same_button() {
     let mut dirty = 0;
     select_tool(&mut state, Tool::Pen, &mut dirty);
     let index = state
-        .action_toolbar
+        .toolbar
         .items
         .iter()
         .position(|item| {
@@ -124,7 +124,7 @@ fn toolbar_buttons_require_left_release_on_the_same_button() {
             )
         })
         .unwrap();
-    let panel = &state.action_toolbar;
+    let panel = &state.toolbar;
     let cell = panel.cell(index).unwrap();
     let point = (
         f64::from(panel.render_pos.0 + cell.left() + cell.width() / 2.0),

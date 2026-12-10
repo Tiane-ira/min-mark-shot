@@ -61,8 +61,6 @@ impl Harness {
         crate::app::input::refresh_panels(&mut state, &mut 0);
         state.toolbar.opacity = 1.0;
         state.toolbar.render_pos = state.toolbar.position;
-        state.action_toolbar.opacity = 1.0;
-        state.action_toolbar.render_pos = state.action_toolbar.position;
         // 3. 【标注清除】【交付准备】使用生产像素交付路径记录画面，不连接实际桌面
         let mut overlay = Overlay::new(&state.canvas, false);
         crate::app::frame_backdrop::configure(&mut state, &mut overlay, true);

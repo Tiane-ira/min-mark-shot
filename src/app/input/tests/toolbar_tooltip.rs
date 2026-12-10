@@ -30,10 +30,8 @@ fn scene() -> EditorState {
     state.toolbar.user_position = Some((8.0, 8.0));
     refresh_panels(&mut state, &mut 0);
     // 2. 【工具提示】【动画稳定】排除初次淡入和位置移动，直接验证悬停计时
-    for toolbar in [&mut state.toolbar, &mut state.action_toolbar] {
-        toolbar.opacity = 1.0;
-        toolbar.render_pos = toolbar.position;
-    }
+    state.toolbar.opacity = 1.0;
+    state.toolbar.render_pos = state.toolbar.position;
     state
 }
 
